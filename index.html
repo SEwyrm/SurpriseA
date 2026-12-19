@@ -15,7 +15,7 @@
   --display:"Bricolage Grotesque",Impact,sans-serif; --mono:"DM Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--ink);color:var(--ink);font-family:var(--display);overflow:hidden;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;min-height:100%;background:var(--ink);color:var(--ink);font-family:var(--display);overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button,input{font:inherit}
 .hidden{display:none!important}
 
@@ -57,7 +57,7 @@ button,input{font:inherit}
 .pill.on i{background:var(--teal)}
 
 /* ===== Course ===== */
-#race{position:fixed;inset:0;background:var(--ink)}
+#race{position:fixed;inset:0;background:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;pointer-events:none;color:var(--paper)}
 #pos{left:14px;top:max(12px,env(safe-area-inset-top));display:flex;align-items:flex-end;gap:6px}
@@ -65,17 +65,12 @@ button,input{font:inherit}
 #pos span{font-family:var(--mono);font-size:18px;padding-bottom:4px}
 #lap{left:14px;top:calc(max(12px,env(safe-area-inset-top)) + 100px);font-family:var(--mono);font-size:14px;background:var(--ink);padding:6px 10px;border:2px solid var(--paper)}
 #timer{right:14px;top:max(12px,env(safe-area-inset-top));font-family:var(--mono);font-size:22px;background:var(--ink);padding:6px 10px;border:2px solid var(--paper)}
-#mini{position:absolute;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 46px);width:120px;height:120px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
 #itemBtn{pointer-events:auto;position:absolute;left:14px;bottom:max(14px,env(safe-area-inset-bottom));width:84px;height:84px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;padding:0}
 #itemBtn svg{width:52px;height:52px}
 #itemBtn.empty{opacity:.45}
 #msg{left:50%;top:18%;transform:translateX(-50%);text-align:center;font-size:clamp(22px,4vw,36px);font-weight:800;color:var(--paper);text-shadow:3px 3px 0 var(--ink);white-space:nowrap;opacity:0;transition:opacity .25s}
 #msg.show{opacity:1}
 #count{left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(90px,22vw,200px);font-weight:800;color:var(--yellow);text-shadow:8px 8px 0 var(--ink);line-height:1}
-#touch{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px}
-#touch button{width:76px;height:76px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-size:26px;font-weight:800;color:var(--ink);touch-action:none;user-select:none}
-#touch button:active{background:var(--yellow)}
-@media (hover:hover) and (pointer:fine){ #touch{display:none} }
 #res{position:fixed;inset:0;background:rgba(29,22,38,.82);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
 #res .box{background:var(--paper);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--orange);padding:26px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px}
 #res h2{margin:0;font-size:40px;font-weight:800;line-height:.9}
@@ -97,7 +92,20 @@ button,input{font:inherit}
 #steer .right{right:0;justify-content:flex-end;padding-right:max(8px,env(safe-area-inset-right))}
 #steer svg{width:84px;height:84px;transition:transform .08s}
 #steer .side:active svg{transform:scale(.9)}
-@media (orientation:landscape){ #steer .side{width:20%} #steer svg{width:68px;height:68px} }
+@media (orientation:landscape){
+  #pos{left:max(18px,env(safe-area-inset-left));top:12px}
+  #pos b{font-size:clamp(44px,9vh,76px)}
+  #lap{left:max(18px,env(safe-area-inset-left));top:86px;font-size:12px}
+  #timer{right:max(18px,env(safe-area-inset-right));top:12px;font-size:18px}
+  #itemBtn{bottom:max(12px,env(safe-area-inset-bottom));width:54px;height:54px}
+  #steer .side{width:19%}
+  #steer svg{width:68px;height:68px}
+}
+@media (orientation:portrait){
+  #steer .side{width:28%}
+  #steer svg{width:76px;height:76px}
+  #lap{top:calc(max(12px,env(safe-area-inset-top)) + 88px)}
+}
 @media (hover:hover) and (pointer:fine){ #steer{display:none} }
 #res .box{max-height:88vh;overflow:auto}
 </style>
@@ -423,7 +431,7 @@ let partnerFin = null, myFin = null;
 let solo = false, readyMe = false, readyPartner = false;
 let last = performance.now(), lastSend = 0;
 const input = { up: false, down: false, left: false, right: false, use: false };
-let touchMode = false;
+const AUTO_DRIVE = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
 let otherSeen = 0;
 let msgT = 0;
 
@@ -733,19 +741,28 @@ function randomCode() { const a = "abcdefghjkmnpqrstuvwxyz23456789"; let s = "";
 
 /* ================= Départ ================= */
 let looping = false;
+let countdownTimer = null;
 function enterRace() {
-  $("#menu").classList.add("hidden");
-  $("#race").classList.remove("hidden");
-  if (!renderer) { buildTrack(); buildScene(); buildBoxMeshes(); }
-  resize();
-  resetRace();
-  setSlot(null);
-  phase = "lobby";
-  readyMe = false;
-  $("#msg").textContent = solo ? "Préparez-vous" : "Synchronisation…";
-  $("#msg").classList.add("show");
-  announceReady();
-  if (!looping) { looping = true; requestAnimationFrame(loop); }
+  try {
+    if (typeof THREE === "undefined") throw new Error("Le moteur 3D ne s’est pas chargé.");
+    if (!renderer) { buildTrack(); buildScene(); buildBoxMeshes(); }
+    $("#menu").classList.add("hidden");
+    $("#race").classList.remove("hidden");
+    resize();
+    resetRace();
+    setSlot(null);
+    phase = "lobby";
+    readyMe = false;
+    $("#msg").textContent = solo ? "Préparez-vous" : "Synchronisation…";
+    $("#msg").classList.add("show");
+    announceReady();
+    if (!looping) { looping = true; last = performance.now(); requestAnimationFrame(loop); }
+  } catch (err) {
+    $("#race").classList.add("hidden");
+    $("#menu").classList.remove("hidden");
+    menuMsg("Impossible de lancer la course : " + (err && err.message ? err.message : "erreur 3D"));
+    console.error("Erreur au lancement de la course :", err);
+  }
 }
 function announceReady() {
   readyMe = true;
@@ -764,6 +781,8 @@ function startSolo() {
   enterRace();
 }
 function doReset() {
+  if (countdownTimer) { clearTimeout(countdownTimer); countdownTimer = null; }
+  $("#count").classList.add("hidden");
   $("#res").classList.add("hidden");
   resetRace();
   phase = "lobby";
@@ -774,13 +793,27 @@ function doReset() {
 }
 function beginCountdown() {
   if (phase !== "lobby") return;
+  if (countdownTimer) clearTimeout(countdownTimer);
   phase = "count";
   $("#msg").classList.remove("show");
   const c = $("#count");
   let n = 5;
   const tick = () => {
-    if (n > 0) { c.textContent = String(n); c.classList.remove("hidden"); n--; setTimeout(tick, 1000); }
-    else { c.textContent = "GO"; setTimeout(() => c.classList.add("hidden"), 700); phase = "race"; raceStart = performance.now(); }
+    if (phase !== "count") return;
+    if (n > 0) {
+      c.textContent = String(n);
+      c.classList.remove("hidden");
+      n--;
+      countdownTimer = setTimeout(tick, 1000);
+    } else {
+      c.textContent = "GO";
+      raceStart = performance.now();
+      countdownTimer = setTimeout(() => {
+        c.classList.add("hidden");
+        countdownTimer = null;
+        if (phase === "count") phase = "race";
+      }, 650);
+    }
   };
   tick();
 }
@@ -794,9 +827,10 @@ window.addEventListener("keydown", (e) => {
   if ((e.code === "Space" || e.code === "KeyE") && !$("#race").classList.contains("hidden")) { e.preventDefault(); useItem(); }
 });
 window.addEventListener("keyup", (e) => { const k = KEYS[e.code]; if (k) input[k] = false; });
+window.addEventListener("blur", () => { input.up = input.down = input.left = input.right = false; });
 document.querySelectorAll("#steer .side").forEach((b) => {
   const k = b.dataset.k;
-  b.addEventListener("pointerdown", (e) => { e.preventDefault(); touchMode = true; input[k] = true; });
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); touchMode = true; input[k] = true; try { b.setPointerCapture(e.pointerId); } catch (_) {} });
   const up = () => { input[k] = false; };
   b.addEventListener("pointerup", up); b.addEventListener("pointerleave", up); b.addEventListener("pointercancel", up);
 });
@@ -828,7 +862,7 @@ function step(now) {
   last = now;
   if (!me) return;
   if (phase === "race" || phase === "count") {
-    stepKart(me, dt, { up: input.up || touchMode, down: input.down, left: input.left, right: input.right }, phase === "race");
+    stepKart(me, dt, { up: input.up || AUTO_DRIVE, down: input.down, left: input.left, right: input.right }, phase === "race");
     if (phase === "race") {
       updateItems(dt);
       hitTests(dt);
@@ -884,22 +918,6 @@ function updateRanks() {
   $("#posN").textContent = String(ahead);
   $("#posOf").textContent = "/2";
 }
-function drawMini() {
-  const c = $("#mini").getContext("2d");
-  const W = 240;
-  c.clearRect(0, 0, W, W);
-  c.fillStyle = "#f6ead6"; c.fillRect(0, 0, W, W);
-  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  for (const p of TP) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z); }
-  const sc = (W - 32) / Math.max(maxX - minX, maxZ - minZ);
-  const tr = (x, z) => [16 + (x - minX) * sc, 16 + (z - minZ) * sc];
-  c.strokeStyle = "#1d1626"; c.lineWidth = 8; c.lineJoin = "round";
-  c.beginPath(); TP.forEach((p, i) => { const [x, y] = tr(p.x, p.z); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); c.stroke();
-  c.strokeStyle = "#ff5c8a"; c.lineWidth = 3; c.stroke();
-  const dot = (k, col) => { if (!k) return; const [x, y] = tr(k.x, k.z); c.fillStyle = col; c.beginPath(); c.arc(x, y, 6, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#1d1626"; c.lineWidth = 2; c.stroke(); };
-  dot(other, CHARS[partnerCh] ? CHARS[partnerCh].col : "#7fe7ff");
-  dot(me, CHARS[myCh].col);
-}
 function showResults() {
   if (phase === "done" || !me) return;
   phase = "done";
@@ -934,10 +952,9 @@ document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
   $("#panelMulti").classList.toggle("hidden", t.dataset.tab !== "multi");
   $("#panelSolo").classList.toggle("hidden", t.dataset.tab !== "solo");
 });
-$("#soloBtn").onclick = () => startSolo();
+$("#soloBtn").onclick = () => { menuMsg(""); startSolo(); };
 
 /* Lancement de la course : quand la connexion est établie */
-const origWire = wire;
 const enterOnConnect = () => {
   const check = setInterval(() => {
     if (conns.some((c) => c.open) && $("#race").classList.contains("hidden")) {
@@ -961,7 +978,7 @@ const hostWatch = setInterval(() => {
     enterRace();
   }
 }, 200);
-if (typeof THREE === "undefined") menuMsg("Moteur 3D indisponible. Rechargez la page.");
+if (typeof THREE === "undefined") menuMsg("Moteur 3D indisponible. Vérifiez votre connexion puis rechargez la page.");
 })();
 </script>
 </body>
