@@ -110,6 +110,7 @@ button,input{font:inherit}
 @media (hover:hover) and (pointer:fine){ #steer{display:none} }
 #res .box{max-height:88vh;overflow:auto}
 
+#musicToggle{position:absolute;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 48px);z-index:4;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:rgba(12,19,25,.82);color:#fff;padding:7px 10px;font:700 10px var(--mono);letter-spacing:.06em}
 #chatToggle{position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));z-index:4;border:1px solid rgba(255,255,255,.7);border-radius:9px;background:rgba(12,19,25,.86);color:#fff;padding:11px 15px;font:700 12px var(--mono);letter-spacing:.08em;backdrop-filter:blur(8px)}
 #chatUnread{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:20px;background:#e14d43;color:#fff;margin-left:5px}
 #chatPanel{position:absolute;z-index:8;right:14px;bottom:max(66px,calc(env(safe-area-inset-bottom) + 58px));width:min(340px,calc(100vw - 28px));height:min(390px,58vh);background:rgba(13,20,27,.96);border:1px solid rgba(255,255,255,.24);border-radius:14px;color:#f5f7f8;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 44px rgba(0,0,0,.4);backdrop-filter:blur(14px)}
@@ -183,6 +184,7 @@ button,input{font:inherit}
   <button id="itemBtn" class="empty" aria-label="Aucun objet"><span>Aucun objet</span></button>
   <div class="hud" id="msg" role="status" aria-live="polite"></div>
   <div class="hud hidden" id="count"></div>
+  <button id="musicToggle" type="button" aria-label="Couper ou activer la musique">♫ MUSIQUE ON</button>
   <button id="chatToggle" aria-label="Ouvrir le chat">CHAT <span id="chatUnread" class="hidden">0</span></button>
   <section id="chatPanel" class="hidden" aria-label="Chat de course">
     <header><strong>Discussion</strong><button id="chatClose" aria-label="Fermer le chat">×</button></header>
@@ -372,7 +374,7 @@ function buildScene() {
     const trunkGeo = new THREE.CylinderGeometry(0.55,0.8,4.2,8);
     const leafGeo = [new THREE.ConeGeometry(4.5,8,9),new THREE.ConeGeometry(3.6,7,9)];
     for (let n=0;n<118;n++) {
-      const i=Math.floor(R()*N),side=R()<.5?-1:1,off=side*(KERB+9+R()*38);
+      const i=Math.floor(R()*N),side=R()<.5?-1:1,off=side*(KERB+30+R()*55);
       const t=new THREE.Group(),tr=new THREE.Mesh(trunkGeo,mat("#594334"));
       tr.position.y=2.1;t.add(tr);
       for(let layer=0;layer<3;layer++){const crown=new THREE.Mesh(leafGeo[layer%2],mat(layer===1?C.treeLight:C.tree));crown.position.set(0,5.4+layer*2.7,0);crown.scale.setScalar(1-layer*.13);t.add(crown);}
@@ -383,7 +385,7 @@ function buildScene() {
   } else if (theme === "desert") {
     const cactusMat=mat("#527344"), rockMat=mat("#a66a43");
     for(let n=0;n<95;n++){
-      const i=Math.floor(R()*N),side=R()<.5?-1:1,off=side*(KERB+10+R()*48),x=TP[i].x+NX[i]*off,z=TP[i].z+NZ[i]*off;
+      const i=Math.floor(R()*N),side=R()<.5?-1:1,off=side*(KERB+34+R()*58),x=TP[i].x+NX[i]*off,z=TP[i].z+NZ[i]*off;
       const cactus=new THREE.Group(),stem=new THREE.Mesh(new THREE.CylinderGeometry(.65,.85,5+R()*4,7),cactusMat);stem.position.y=3;cactus.add(stem);
       for(const sign of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.28,.35,2.4,7),cactusMat);arm.position.set(sign*.9,2.6,0);arm.rotation.z=sign*.75;cactus.add(arm);}
       cactus.position.set(x,0,z);cactus.scale.setScalar(.75+R()*.7);scene.add(cactus);
@@ -394,7 +396,7 @@ function buildScene() {
   } else {
     const trunkGeo=new THREE.CylinderGeometry(.35,.5,2.2,7);
     for(let n=0;n<125;n++){
-      const i=Math.floor(R()*N),side=R()<.5?-1:1,off=side*(KERB+8+R()*40),pine=new THREE.Group();
+      const i=Math.floor(R()*N),side=R()<.5?-1:1,off=side*(KERB+32+R()*52),pine=new THREE.Group();
       const trunk=new THREE.Mesh(trunkGeo,mat("#5b5149"));trunk.position.y=1.1;pine.add(trunk);
       for(let layer=0;layer<4;layer++){const cone=new THREE.Mesh(new THREE.ConeGeometry(3.7-layer*.55,6.8,8),mat(layer===0?C.treeLight:C.tree));cone.position.y=3.8+layer*2.1;pine.add(cone);}
       pine.position.set(TP[i].x+NX[i]*off,0,TP[i].z+NZ[i]*off);pine.scale.setScalar(.8+R()*.75);scene.add(pine);
@@ -845,6 +847,7 @@ function buildChars() {
   $("#pillMeTxt").textContent = "pilote : " + CHARS[myCh].name;
 }
 function hostRoom() {
+  startMusic();
   roomCode = randomCode(); isHost = true;
   peer = new Peer("kart-" + roomCode);
   peer.on("open", () => {
@@ -861,6 +864,7 @@ function hostRoom() {
   });
 }
 function joinRoom(code) {
+  startMusic();
   code = code.trim().toLowerCase();
   if (code.length < 3) return menuMsg("Saisissez le code de la course.");
   roomCode = code; isHost = false;
@@ -875,6 +879,52 @@ function joinRoom(code) {
 function menuMsg(t) { $("#menuMsg").textContent = t; }
 function randomCode() { const a = "abcdefghjkmnpqrstuvwxyz23456789"; let s = ""; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
 
+/* ================= Musique originale mini-jeu ================= */
+let musicCtx = null, musicTimer = null, musicEnabled = true, musicStep = 0, musicNext = 0;
+const melody = [659.25,0,783.99,0,987.77,783.99,659.25,0,587.33,0,659.25,0,783.99,659.25,587.33,0,523.25,0,659.25,0,783.99,987.77,783.99,0,659.25,587.33,523.25,0,587.33,659.25,523.25,0];
+const bassline = [130.81,0,0,0,174.61,0,0,0,196,0,0,0,146.83,0,0,0];
+function playTone(freq, start, duration, type, volume) {
+  if (!musicCtx || !freq) return;
+  const osc=musicCtx.createOscillator(), gain=musicCtx.createGain();
+  osc.type=type; osc.frequency.setValueAtTime(freq,start);
+  gain.gain.setValueAtTime(0.0001,start);
+  gain.gain.exponentialRampToValueAtTime(volume,start+0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+  osc.connect(gain); gain.connect(musicCtx.destination);
+  osc.start(start); osc.stop(start+duration+0.025);
+}
+function scheduleMusic() {
+  if (!musicCtx || !musicEnabled) return;
+  const beat=0.22;
+  while (musicNext < musicCtx.currentTime+0.32) {
+    const m=melody[musicStep%melody.length], b=bassline[Math.floor(musicStep/2)%bassline.length];
+    if(m) playTone(m,musicNext,0.17,"square",0.035);
+    if(b) playTone(b,musicNext,0.34,"triangle",0.075);
+    if(musicStep%4===0) playTone(90,musicNext,0.055,"sine",0.035);
+    musicNext+=beat; musicStep++;
+  }
+}
+function startMusic() {
+  if (!musicEnabled) return;
+  try {
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return;
+    if(!musicCtx) { musicCtx=new AC(); musicNext=musicCtx.currentTime+0.05; }
+    musicCtx.resume();
+    if(!musicTimer) musicTimer=setInterval(scheduleMusic,80);
+    $("#musicToggle").textContent="♫ MUSIQUE ON";
+  } catch(e) { console.warn("Musique indisponible",e); }
+}
+function stopMusic() {
+  musicEnabled=false;
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+  if(musicCtx) musicCtx.suspend();
+  $("#musicToggle").textContent="♫ MUSIQUE OFF";
+}
+$("#musicToggle").addEventListener("click",()=>{
+  if(musicEnabled) stopMusic();
+  else { musicEnabled=true; startMusic(); }
+});
 /* ================= Départ ================= */
 let looping = false;
 let countdownTimer = null;
@@ -913,6 +963,7 @@ function tryStart() {
   beginCountdown();
 }
 function startSolo() {
+  startMusic();
   solo = true; isHost = true;
   enterRace();
 }
@@ -1021,7 +1072,7 @@ function step(now) {
       hitTests(dt);
       checkBoxes();
       respawnBoxes();
-      const lapsTarget = solo ? 5 : LAPS;
+      const lapsTarget = solo ? 3 : LAPS;
       if (me.prog >= lapsTarget * N && !myFin) {
         myFin = performance.now() - raceStart; me.fin = true; me.finT = myFin;
         if (solo && trackMapIndex < TRACKS.length - 1) advanceSoloMap();
