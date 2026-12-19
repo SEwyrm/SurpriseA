@@ -65,7 +65,7 @@ button,input{font:inherit}
 #pos span{font-family:var(--mono);font-size:18px;padding-bottom:4px}
 #lap{left:14px;top:calc(max(12px,env(safe-area-inset-top)) + 100px);font-family:var(--mono);font-size:14px;background:var(--ink);padding:6px 10px;border:2px solid var(--paper)}
 #timer{right:14px;top:max(12px,env(safe-area-inset-top));font-family:var(--mono);font-size:22px;background:var(--ink);padding:6px 10px;border:2px solid var(--paper)}
-#mini{position:absolute;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 46px);width:120px;height:120px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+/* Mini-carte retirée : HUD épuré pour mieux voir la piste. */
 #itemBtn{pointer-events:auto;position:absolute;left:14px;bottom:max(14px,env(safe-area-inset-bottom));width:84px;height:84px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;padding:0}
 #itemBtn svg{width:52px;height:52px}
 #itemBtn.empty{opacity:.45}
@@ -117,7 +117,7 @@ button,input{font:inherit}
     <div class="sec">02 — LA COURSE</div>
     <div class="tabs" role="tablist">
       <button class="tab on" role="tab" aria-selected="true" data-tab="multi">À deux</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="solo">Seul</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="solo">Course solo</button>
     </div>
     <div id="panelMulti">
       <div class="row">
@@ -316,7 +316,8 @@ function buildScene() {
   scene.add(sunMesh);
 
   camera = new THREE.PerspectiveCamera(68, 1, 0.5, 900);
-  renderer = new THREE.WebGLRenderer({ canvas: $("#view"), antialias: true });
+  try { renderer = new THREE.WebGLRenderer({ canvas: $("#view"), antialias: true, powerPreference: "high-performance" }); }
+  catch (err) { menuMsg("Impossible de démarrer le moteur 3D sur cet appareil. Essayez Safari ou Chrome à jour."); throw err; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   resize();
 }
@@ -618,11 +619,13 @@ function renderBoxes() {
 function send(msg) { conns.forEach((c) => { if (c.open) c.send(msg); }); }
 function wire(conn) {
   conns.push(conn);
-  conn.on("open", () => {
+  const onOpen = () => {
     setPartner(true);
     conn.send({ t: "hello", ch: myCh });
     if (isHost) conn.send({ t: "boxes", taken: boxes.map((b) => b.taken) });
-  });
+  };
+  conn.on("open", onOpen);
+  if (conn.open) onOpen();
   conn.on("data", onData);
   conn.on("close", () => { conns = conns.filter((c) => c !== conn); setPartner(false); flash("Votre partenaire est parti"); });
   conn.on("error", () => setPartner(false));
@@ -702,6 +705,7 @@ function buildChars() {
 }
 function hostRoom() {
   roomCode = randomCode(); isHost = true;
+  if (typeof Peer === "undefined") return menuMsg("Le service multijoueur ne s’est pas chargé. Rechargez la page.");
   peer = new Peer("kart-" + roomCode);
   peer.on("open", () => {
     link = location.href.split("?")[0].split("#")[0] + "?course=" + roomCode;
@@ -720,6 +724,7 @@ function joinRoom(code) {
   code = code.trim().toLowerCase();
   if (code.length < 3) return menuMsg("Saisissez le code de la course.");
   roomCode = code; isHost = false;
+  if (typeof Peer === "undefined") return menuMsg("Le service multijoueur ne s’est pas chargé. Rechargez la page.");
   peer = new Peer();
   peer.on("open", () => {
     wire(peer.connect("kart-" + code, { reliable: true }));
@@ -756,8 +761,9 @@ function tryStart() {
   if (phase !== "lobby" || !readyMe) return;
   if (solo) { beginCountdown(Date.now() + 5000); return; }
   if (!isHost || !readyPartner || !conns.some((c) => c.open)) return;
-  send({ t: "start" });
-  beginCountdown();
+  const startAt = Date.now() + 5000;
+  send({ t: "start", startAt });
+  beginCountdown(startAt);
 }
 function startSolo() {
   solo = true; isHost = true;
@@ -772,15 +778,24 @@ function doReset() {
   $("#msg").classList.add("show");
   announceReady();
 }
-function beginCountdown() {
+function beginCountdown(startAt = Date.now() + 5000) {
   if (phase !== "lobby") return;
   phase = "count";
   $("#msg").classList.remove("show");
   const c = $("#count");
-  let n = 5;
   const tick = () => {
-    if (n > 0) { c.textContent = String(n); c.classList.remove("hidden"); n--; setTimeout(tick, 1000); }
-    else { c.textContent = "GO"; setTimeout(() => c.classList.add("hidden"), 700); phase = "race"; raceStart = performance.now(); }
+    if (phase !== "count") return;
+    const remaining = startAt - Date.now();
+    if (remaining > 0) {
+      c.textContent = String(Math.ceil(remaining / 1000));
+      c.classList.remove("hidden");
+      setTimeout(tick, Math.min(100, remaining));
+    } else {
+      c.textContent = "GO";
+      phase = "race";
+      raceStart = performance.now();
+      setTimeout(() => c.classList.add("hidden"), 650);
+    }
   };
   tick();
 }
@@ -884,22 +899,7 @@ function updateRanks() {
   $("#posN").textContent = String(ahead);
   $("#posOf").textContent = "/2";
 }
-function drawMini() {
-  const c = $("#mini").getContext("2d");
-  const W = 240;
-  c.clearRect(0, 0, W, W);
-  c.fillStyle = "#f6ead6"; c.fillRect(0, 0, W, W);
-  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  for (const p of TP) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z); }
-  const sc = (W - 32) / Math.max(maxX - minX, maxZ - minZ);
-  const tr = (x, z) => [16 + (x - minX) * sc, 16 + (z - minZ) * sc];
-  c.strokeStyle = "#1d1626"; c.lineWidth = 8; c.lineJoin = "round";
-  c.beginPath(); TP.forEach((p, i) => { const [x, y] = tr(p.x, p.z); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); c.stroke();
-  c.strokeStyle = "#ff5c8a"; c.lineWidth = 3; c.stroke();
-  const dot = (k, col) => { if (!k) return; const [x, y] = tr(k.x, k.z); c.fillStyle = col; c.beginPath(); c.arc(x, y, 6, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#1d1626"; c.lineWidth = 2; c.stroke(); };
-  dot(other, CHARS[partnerCh] ? CHARS[partnerCh].col : "#7fe7ff");
-  dot(me, CHARS[myCh].col);
-}
+
 function showResults() {
   if (phase === "done" || !me) return;
   phase = "done";
