@@ -57,7 +57,7 @@ button,input{font:inherit}
 .pill.on i{background:var(--teal)}
 
 /* ===== Course ===== */
-#race{position:fixed;inset:0;background:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#race{position:fixed;inset:0;background:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;animation:raceEnter .45s ease both}@keyframes raceEnter{from{opacity:0}to{opacity:1}}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;pointer-events:none;color:var(--paper)}
 #pos{left:14px;top:max(12px,env(safe-area-inset-top));display:flex;align-items:flex-end;gap:6px}
@@ -131,6 +131,52 @@ button,input{font:inherit}
 #itemReveal p{margin:1px 0 0;color:#d0d9df;font:8px/1.2 var(--mono)}
 @keyframes itemIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (orientation:landscape){#chatPanel{height:min(330px,66vh);bottom:max(62px,calc(env(safe-area-inset-bottom) + 50px))}#chatToggle{bottom:max(12px,env(safe-area-inset-bottom))}}
+/* ===== Refonte premium Corniche Cup ===== */
+:root{--ink:#101820;--paper:#eef2f4;--orange:#ff714d;--teal:#4bd0bd;--navy:#172936;--display:"Bricolage Grotesque",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace}
+#menu{background:#0b141d;color:#f4f6f7;padding:max(20px,env(safe-area-inset-top)) 18px max(26px,env(safe-area-inset-bottom));background-image:radial-gradient(ellipse at 82% 0%,rgba(55,123,137,.32),transparent 42%),linear-gradient(145deg,#172b38 0%,#101a24 52%,#0b141d 100%);animation:menuReveal .55s cubic-bezier(.2,.8,.2,1) both}
+#menu:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background:linear-gradient(115deg,transparent 0 48%,rgba(255,255,255,.09) 48.2% 48.5%,transparent 48.7%);mask-image:linear-gradient(to bottom,black,transparent 70%)}
+.wrap{max-width:980px;gap:18px;position:relative}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:10px 0 18px;border-bottom:1px solid rgba(255,255,255,.13)}
+.title h1{font-size:clamp(48px,9vw,88px);letter-spacing:-.065em;line-height:.83;color:#f7f8f8}
+.title h1 em{color:#55d5c2}
+.title p{color:#aebdc6;font:11px/1.65 var(--mono);max-width:31ch;margin:0 2px 3px 0}
+.sec{border:0;padding:0;color:#7f9aa8;font:700 10px var(--mono);letter-spacing:.18em;text-transform:uppercase}
+#pseudoIn,.field{border:1px solid rgba(255,255,255,.17);border-radius:11px;background:rgba(255,255,255,.07);color:#fff;padding:13px 15px;font:14px var(--mono);letter-spacing:.04em;box-shadow:none}
+#pseudoIn::placeholder,.field::placeholder{color:#82949e}
+#pseudoIn:focus,.field:focus{background:rgba(255,255,255,.11);border-color:#55d5c2;box-shadow:0 0 0 3px rgba(85,213,194,.12)}
+.chars{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+.card{border:1px solid rgba(255,255,255,.13);border-radius:14px;background:linear-gradient(155deg,rgba(255,255,255,.105),rgba(255,255,255,.035));color:#f5f7f8;padding:10px;box-shadow:none;gap:8px;overflow:hidden;position:relative;transition:transform .22s ease,border-color .22s ease,background .22s ease}
+.card:hover{transform:translateY(-3px);box-shadow:none}
+.card[aria-pressed="true"]{background:linear-gradient(155deg,rgba(71,208,189,.23),rgba(255,255,255,.07));border-color:#55d5c2;box-shadow:inset 0 0 0 1px rgba(85,213,194,.35);transform:translateY(-2px)}
+.badge{aspect-ratio:1/0.74;border:0;border-radius:9px;background:linear-gradient(145deg,var(--pilot),#192a35)!important;color:white;overflow:hidden}
+.badge:before{content:"";position:absolute;width:72%;height:72%;border-radius:50%;background:rgba(255,255,255,.12);filter:blur(1px);top:8%;left:14%}
+.badge::after{height:34%;background:rgba(5,14,20,.62);transform:skewY(-7deg)}
+.badge span{font-size:clamp(44px,6vw,58px);text-shadow:0 5px 18px rgba(0,0,0,.35)}
+.cname{font-size:19px;letter-spacing:-.03em}
+.crole{color:#9fb0b9;font-size:10px}
+.stat{color:#c1ccd1;font-size:9px}
+.seg b{border:1px solid rgba(255,255,255,.35);border-radius:2px;width:8px;height:7px}
+.seg b.on{background:#55d5c2;border-color:#55d5c2}
+.tabs{border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.05);box-shadow:none;padding:3px;gap:3px}
+.tab{border:0!important;border-radius:7px;background:transparent;color:#9eafb8;padding:10px 20px;font-size:13px;transition:background .2s,color .2s}
+.tab.on{background:#55d5c2;color:#0b1b22}
+.btn{border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.07);color:#f4f7f8;padding:13px 17px;font-size:14px;box-shadow:none;transition:transform .18s,background .18s,border-color .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:none;background:rgba(255,255,255,.13)}
+.btn:active{transform:scale(.98);box-shadow:none}
+.btn.hot{background:#55d5c2;border-color:#55d5c2;color:#092029}
+.btn:disabled{box-shadow:none}
+.note{color:#91a5af;font:11px/1.6 var(--mono)}
+.pill{border:1px solid rgba(255,255,255,.15);border-radius:30px;background:rgba(255,255,255,.06);color:#b9c7ce;font-size:10px}
+#inviteBox{border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);color:#dce4e8}
+#inviteLink{color:#55d5c2}
+#menuMsg{color:#55d5c2}
+@keyframes menuReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:cardReveal .4s both}
+.card:nth-child(2){animation-delay:.035s}.card:nth-child(3){animation-delay:.07s}.card:nth-child(4){animation-delay:.105s}.card:nth-child(5){animation-delay:.14s}.card:nth-child(6){animation-delay:.175s}
+#panelMulti,#panelSolo{padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.035);animation:menuReveal .25s ease both}
+@media(max-width:560px){.title{align-items:flex-start;flex-direction:column;gap:12px}.title p{max-width:38ch}.chars{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:8px}.badge{aspect-ratio:1/0.68}.stat{font-size:8px}.tabs{width:100%}.tab{flex:1}}
+@media(prefers-reduced-motion:reduce){#menu,.card,#panelMulti,#panelSolo{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -247,12 +293,12 @@ const STAT_LABELS = ["Vitesse", "Accélération", "Maniabilité"];
 /* ================= Circuit ================= */
 let CTRL = [[60,20],[110,0],[150,-40],[160,-100],[120,-150],[60,-150],[30,-110],[-10,-90],[-60,-120],[-120,-140],[-160,-100],[-150,-40],[-110,-10],[-70,10],[-40,50],[0,70],[30,60]];
 const N = 900;
-const LAPS = 3;
+const LAPS = 3; // trois tours par circuit, en solo comme en duo
 let trackMapIndex = 0;
 const TRACKS = [
-  { name: "Forêt des Pins", theme: "forest",
+  { name: "Riviera Village", theme: "village",
     ctrl: [[80,30],[145,10],[210,-45],[230,-125],[190,-210],[105,-245],[35,-210],[-35,-170],[-115,-205],[-210,-190],[-265,-110],[-245,-15],[-180,55],[-110,85],[-65,165],[25,195],[105,150],[135,85]],
-    palette: { sky1:"#79b8df",sky2:"#c5d8df",ground:"#47734a",groundDark:"#315b38",road:"#34383d",roadAlt:"#3b4045",kerbA:"#d94b43",kerbB:"#e8e8df",tree:"#254b32",treeLight:"#426c43",mount1:"#64746c",mount2:"#87918a",sun:"#f4e7b0",paper:"#f3f5f4",ink:"#111820" } },
+    palette: { sky1:"#8fc5e4",sky2:"#d9e7e9",ground:"#8a9b70",groundDark:"#647a58",road:"#45484b",roadAlt:"#505357",kerbA:"#e75d4b",kerbB:"#f1eee5",tree:"#285b42",treeLight:"#477b55",mount1:"#8d9c9b",mount2:"#b7c5c1",sun:"#fff0cb",paper:"#f4f2e9",ink:"#17232a" } },
   { name: "Désert Rouge", theme: "desert",
     ctrl: [[40,20],[115,-5],[190,-65],[235,-145],[205,-235],[125,-285],[25,-270],[-55,-220],[-145,-250],[-245,-205],[-285,-105],[-245,-10],[-170,65],[-80,95],[-35,185],[70,225],[155,165],[135,75]],
     palette: { sky1:"#e99a61",sky2:"#f3d2a0",ground:"#c58a4d",groundDark:"#a96d38",road:"#3e3a37",roadAlt:"#49423d",kerbA:"#f0c36d",kerbB:"#f7e6c6",tree:"#527344",treeLight:"#78934d",mount1:"#9a6143",mount2:"#c17c50",sun:"#fff0bf",paper:"#f8ead2",ink:"#29211d" } },
@@ -370,7 +416,51 @@ function buildScene() {
   // Décor 3D spécifique à chaque biome : volumes, troncs et reliefs.
   const R = rng(SCENE_SEED + trackMapIndex * 7919);
   const theme = TRACKS[trackMapIndex].theme;
-  if (theme === "forest") {
+  if (theme === "village") {
+    const plaster=["#d9b99a","#c9a98c","#e5c9a7","#bfa18a","#e8d2b4"];
+    const roofMats=["#9e5942","#b66b4c","#87513e"];
+    const wallMats=plaster.map(c=>mat(c));
+    const roofMats3=roofMats.map(c=>mat(c));
+    const dark=mat("#554a40"), wood=mat("#6d5140"), glass=mat("#526d78",{transparent:true,opacity:.8});
+    const barrierRed=mat("#d94e3f"), barrierWhite=mat("#eee9dc"), asphalt=mat("#4b4d4d");
+    // Architecture aligned with the course tangent; all buildings stay well beyond the road edge.
+    for(let n=0;n<56;n++){
+      const i=Math.floor(R()*N),side=R()<.5?-1:1,off=38+R()*38;
+      const x=TP[i].x+NX[i]*side*off,z=TP[i].z+NZ[i]*side*off;
+      const w=9+R()*11,h=7+R()*8,d=9+R()*13;
+      const house=new THREE.Group(),wall=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMats[Math.floor(R()*wallMats.length)]);
+      wall.position.y=h/2;house.add(wall);
+      const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.78,3.8,4),roofMats3[Math.floor(R()*roofMats3.length)]);
+      roof.rotation.y=Math.PI/4;roof.position.y=h+1.6;house.add(roof);
+      const door=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.7,.16),wood);door.position.set(0,1.35,d/2+.1);house.add(door);
+      for(const wx of [-w*.28,w*.28]){
+        const win=new THREE.Mesh(new THREE.BoxGeometry(1.55,1.5,.18),glass);win.position.set(wx,h*.62,d/2+.12);house.add(win);
+        const sill=new THREE.Mesh(new THREE.BoxGeometry(2,.18,.3),dark);sill.position.set(wx,h*.48,d/2+.2);house.add(sill);
+      }
+      house.position.set(x,0,z);house.rotation.y=TH[i]+(R()-.5)*.24;house.scale.setScalar(.85+R()*.3);scene.add(house);
+    }
+    const cypressTrunk=new THREE.CylinderGeometry(.24,.42,3.2,7),cypressTop=new THREE.ConeGeometry(1.65,10,8);
+    for(let n=0;n<72;n++){
+      const i=Math.floor(R()*N),side=R()<.5?-1:1,off=20+R()*15,x=TP[i].x+NX[i]*side*off,z=TP[i].z+NZ[i]*side*off;
+      const tree=new THREE.Group(),tr=new THREE.Mesh(cypressTrunk,wood),top=new THREE.Mesh(cypressTop,mat("#315b42"));
+      tr.position.y=1.6;top.position.y=7;tree.add(tr,top);tree.position.set(x,0,z);tree.scale.setScalar(.8+R()*.5);scene.add(tree);
+    }
+    // Continuous low safety barriers on the outside shoulders, never on the racing line.
+    for(let i=0;i<N;i+=5){
+      for(const side of [-1,1]){
+        const x=TP[i].x+NX[i]*side*17,z=TP[i].z+NZ[i]*side*17;
+        const block=new THREE.Mesh(new THREE.BoxGeometry(3.1,.95,.62),Math.floor(i/5)%2?barrierRed:barrierWhite);
+        block.position.set(x,.48,z);block.rotation.y=TH[i];scene.add(block);
+      }
+    }
+    // Distant terraced hills and a compact village skyline.
+    const hillGeo=new THREE.SphereGeometry(1,16,10);
+    for(let n=0;n<34;n++){
+      const a=R()*Math.PI*2,d=330+R()*260,hill=new THREE.Mesh(hillGeo,mat(n%2?"#8da28e":"#a8b7a5"));
+      hill.position.set(Math.cos(a)*d,-12,Math.sin(a)*d);hill.scale.set(85+R()*90,35+R()*35,70+R()*80);scene.add(hill);
+    }
+  } else if (theme === "forest") {
+
     const trunkGeo = new THREE.CylinderGeometry(0.55,0.8,4.2,8);
     const leafGeo = [new THREE.ConeGeometry(4.5,8,9),new THREE.ConeGeometry(3.6,7,9)];
     for (let n=0;n<118;n++) {
@@ -833,7 +923,7 @@ function buildChars() {
     b.className = "card";
     b.setAttribute("aria-pressed", String(i === myCh));
     const segs = (n) => `<span class="seg">${[0, 1, 2, 3, 4].map((j) => `<b class="${j < n ? "on" : ""}"></b>`).join("")}</span>`;
-    b.innerHTML = `<div class="badge" style="background:${c.col}"><span>${c.init}</span></div>
+    b.innerHTML = `<div class="badge" style="--pilot:${c.col}"><span>${c.init}</span></div>
       <div class="cname">${c.name}</div><div class="crole">${c.role}</div>
       ${STAT_LABELS.map((lab, k) => `<div class="stat"><span>${lab}</span>${segs(c.st[k])}</div>`).join("")}`;
     b.onclick = () => {
@@ -1072,7 +1162,7 @@ function step(now) {
       hitTests(dt);
       checkBoxes();
       respawnBoxes();
-      const lapsTarget = solo ? 3 : LAPS;
+      const lapsTarget = 3;
       if (me.prog >= lapsTarget * N && !myFin) {
         myFin = performance.now() - raceStart; me.fin = true; me.finT = myFin;
         if (solo && trackMapIndex < TRACKS.length - 1) advanceSoloMap();
@@ -1111,7 +1201,7 @@ function step(now) {
   updateRanks();
   // remettre le hud du tour et de la minute
   if (phase === "race" || phase === "done") {
-    const lapsTarget = solo ? 3 : LAPS;
+    const lapsTarget = 3;
     const lapN = Math.max(1, Math.min(lapsTarget, Math.floor(me.prog / N) + 1));
     $("#lap").textContent = `${TRACKS[trackMapIndex].name} · Tour ${lapN}/${lapsTarget}`;
     $("#timer").textContent = fmt(performance.now() - raceStart);
