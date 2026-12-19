@@ -120,14 +120,14 @@ button,input{font:inherit}
 .chatLine.mine{align-self:flex-end;background:#234f59;border-radius:10px 10px 2px 10px}
 .chatLine strong{font-size:10px;color:#9ed5dc}
 #chatForm{display:flex;gap:6px;padding:9px;border-top:1px solid rgba(255,255,255,.14)}
-#chatInput{min-width:0;flex:1;border:1px solid #53616b;border-radius:8px;background:#18232c;color:#fff;padding:10px;font:12px var(--mono);outline:none}
+#chatInput{min-width:0;flex:1;border:1px solid #53616b;border-radius:8px;background:#18232c;color:#fff;padding:10px;font:16px var(--mono);outline:none;touch-action:manipulation}
 #chatForm button{border:0;border-radius:8px;background:#e3b95a;color:#15202a;padding:0 12px;font-weight:800;font-size:12px}
-#itemReveal{position:absolute;z-index:7;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 62px);transform:translateX(-50%);width:min(360px,calc(100vw - 28px));display:flex;align-items:center;gap:13px;padding:12px 15px;border:1px solid rgba(255,255,255,.25);border-radius:13px;background:rgba(12,20,27,.94);color:#fff;box-shadow:0 12px 36px rgba(0,0,0,.35);backdrop-filter:blur(14px);animation:itemIn .22s ease-out}
-#itemReveal .itemRevealIcon{width:48px;height:48px;flex:0 0 48px;border-radius:10px;background:#273640;display:grid;place-items:center}
-#itemReveal svg{width:38px;height:38px}
-#itemReveal small{display:block;color:#e3b95a;font:700 9px var(--mono);letter-spacing:.12em}
-#itemReveal strong{display:block;font:800 16px var(--display);margin-top:2px}
-#itemReveal p{margin:3px 0 0;color:#d0d9df;font:10px/1.4 var(--mono)}
+#itemReveal{position:absolute;z-index:7;left:50%;top:max(5px,env(safe-area-inset-top));transform:translateX(-50%);width:min(270px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(12,20,27,.88);color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.22);backdrop-filter:blur(10px);animation:itemIn .22s ease-out}
+#itemReveal .itemRevealIcon{width:27px;height:27px;flex:0 0 27px;border-radius:6px;background:#273640;display:grid;place-items:center}
+#itemReveal svg{width:23px;height:23px}
+#itemReveal small{display:block;color:#e3b95a;font:700 7px var(--mono);letter-spacing:.1em}
+#itemReveal strong{display:block;font:800 11px var(--display);margin-top:0}
+#itemReveal p{margin:1px 0 0;color:#d0d9df;font:8px/1.2 var(--mono)}
 @keyframes itemIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (orientation:landscape){#chatPanel{height:min(330px,66vh);bottom:max(62px,calc(env(safe-area-inset-bottom) + 50px))}#chatToggle{bottom:max(12px,env(safe-area-inset-bottom))}}
 </style>
@@ -243,18 +243,34 @@ const CHARS = [
 const STAT_LABELS = ["Vitesse", "Accélération", "Maniabilité"];
 
 /* ================= Circuit ================= */
-const CTRL = [[60,20],[110,0],[150,-40],[160,-100],[120,-150],[60,-150],[30,-110],[-10,-90],[-60,-120],[-120,-140],[-160,-100],[-150,-40],[-110,-10],[-70,10],[-40,50],[0,70],[30,60]];
-const N = 720;
+let CTRL = [[60,20],[110,0],[150,-40],[160,-100],[120,-150],[60,-150],[30,-110],[-10,-90],[-60,-120],[-120,-140],[-160,-100],[-150,-40],[-110,-10],[-70,10],[-40,50],[0,70],[30,60]];
+const N = 900;
 const LAPS = 3;
+let trackMapIndex = 0;
+const TRACKS = [
+  { name: "Forêt des Pins", theme: "forest",
+    ctrl: [[80,30],[145,10],[210,-45],[230,-125],[190,-210],[105,-245],[35,-210],[-35,-170],[-115,-205],[-210,-190],[-265,-110],[-245,-15],[-180,55],[-110,85],[-65,165],[25,195],[105,150],[135,85]],
+    palette: { sky1:"#79b8df",sky2:"#c5d8df",ground:"#47734a",groundDark:"#315b38",road:"#34383d",roadAlt:"#3b4045",kerbA:"#d94b43",kerbB:"#e8e8df",tree:"#254b32",treeLight:"#426c43",mount1:"#64746c",mount2:"#87918a",sun:"#f4e7b0",paper:"#f3f5f4",ink:"#111820" } },
+  { name: "Désert Rouge", theme: "desert",
+    ctrl: [[40,20],[115,-5],[190,-65],[235,-145],[205,-235],[125,-285],[25,-270],[-55,-220],[-145,-250],[-245,-205],[-285,-105],[-245,-10],[-170,65],[-80,95],[-35,185],[70,225],[155,165],[135,75]],
+    palette: { sky1:"#e99a61",sky2:"#f3d2a0",ground:"#c58a4d",groundDark:"#a96d38",road:"#3e3a37",roadAlt:"#49423d",kerbA:"#f0c36d",kerbB:"#f7e6c6",tree:"#527344",treeLight:"#78934d",mount1:"#9a6143",mount2:"#c17c50",sun:"#fff0bf",paper:"#f8ead2",ink:"#29211d" } },
+  { name: "Alpes Gelées", theme: "snow",
+    ctrl: [[65,15],[145,-20],[195,-95],[165,-180],[90,-235],[-5,-225],[-75,-175],[-150,-195],[-235,-145],[-255,-55],[-210,35],[-135,90],[-45,75],[15,135],[95,190],[185,145],[205,65],[145,35]],
+    palette: { sky1:"#6e9fc9",sky2:"#d6e5ef",ground:"#c7d8df",groundDark:"#9bb7c4",road:"#343d48",roadAlt:"#424e59",kerbA:"#d94b43",kerbB:"#f5f8fa",tree:"#31566c",treeLight:"#54788b",mount1:"#7c96a8",mount2:"#e7f0f4",sun:"#f7fbff",paper:"#f5f8fa",ink:"#17232d" } }
+];
 const ROAD = 8, KERB = 9.4, WALL = 14;
 const TP = [], TX = [], TZ = [], NX = [], NZ = [], TH = [];
 let TRACK_LEN = 0;
-const BOX_SPOTS = [0.07, 0.23, 0.40, 0.58, 0.76, 0.92];
-const BOX_LAT = [-4.6, 4.6];
+const BOX_SPOTS = [0.045,0.13,0.215,0.30,0.385,0.47,0.555,0.64,0.725,0.81,0.895,0.97];
+const BOX_LAT = [-5.4, 5.4];
 const BOXES = [];          // {i, lat, x, z}
 const SCENE_SEED = 20260619;
 
 function buildTrack() {
+  TP.length = TX.length = TZ.length = NX.length = NZ.length = TH.length = 0;
+  BOXES.length = 0; TRACK_LEN = 0;
+  const cfg = TRACKS[trackMapIndex]; CTRL = cfg.ctrl;
+  Object.assign(C, cfg.palette);
   const curve = new THREE.CatmullRomCurve3(CTRL.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, "catmullrom", 0.5);
   const pts = curve.getSpacedPoints(N);
   for (let i = 0; i < N; i++) TP.push({ x: pts[i].x, z: pts[i].z });
@@ -349,40 +365,49 @@ function buildScene() {
   const lineG = ribbon((i) => (i < 4 ? [-ROAD, ROAD] : [0, 0]), (i) => (i % 2 ? C.ink : C.paper), 0.06);
   scene.add(new THREE.Mesh(lineG, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
 
-  // Décor : graine fixe
-  const R = rng(SCENE_SEED);
-  const treeGeo = new THREE.ConeGeometry(3.2, 9, 6);
-  const trunkGeo = new THREE.CylinderGeometry(0.5, 0.6, 2, 5);
-  const trunkMat = mat(C.ink);
-  const treeMat = mat(C.tree), treeMat2 = mat(C.treeLight);
-  for (let n = 0; n < 150; n++) {
-    const i = Math.floor(R() * N);
-    const side = R() < 0.5 ? -1 : 1;
-    const off = side * (KERB + 4 + R() * 26);
-    const x = TP[i].x + NX[i] * off, z = TP[i].z + NZ[i] * off;
-    const s = 0.8 + R() * 0.7;
-    const t = new THREE.Group();
-    const tr = new THREE.Mesh(trunkGeo, trunkMat); tr.position.y = 1; t.add(tr);
-    const cn = new THREE.Mesh(treeGeo, R() < 0.5 ? treeMat : treeMat2); cn.position.y = 6; t.add(cn);
-    t.position.set(x, 0, z); t.scale.setScalar(s); t.rotation.y = R() * 6;
-    scene.add(t);
-  }
-  const mountGeo = new THREE.ConeGeometry(38, 90, 5);
-  for (let n = 0; n < 22; n++) {
-    const a = (n / 22) * Math.PI * 2 + R() * 0.2;
-    const d = 380 + R() * 120;
-    const m = new THREE.Mesh(mountGeo, mat(n % 3 === 0 ? C.mount2 : C.mount1));
-    m.position.set(Math.cos(a) * d, 30, Math.sin(a) * d);
-    m.scale.set(0.8 + R() * 0.8, 0.6 + R() * 0.9, 0.8 + R() * 0.8);
-    scene.add(m);
+  // Décor 3D spécifique à chaque biome : volumes, troncs et reliefs.
+  const R = rng(SCENE_SEED + trackMapIndex * 7919);
+  const theme = TRACKS[trackMapIndex].theme;
+  if (theme === "forest") {
+    const trunkGeo = new THREE.CylinderGeometry(0.55,0.8,4.2,8);
+    const leafGeo = [new THREE.ConeGeometry(4.5,8,9),new THREE.ConeGeometry(3.6,7,9)];
+    for (let n=0;n<118;n++) {
+      const i=Math.floor(R()*N),side=R()<.5?-1:1,off=side*(KERB+9+R()*38);
+      const t=new THREE.Group(),tr=new THREE.Mesh(trunkGeo,mat("#594334"));
+      tr.position.y=2.1;t.add(tr);
+      for(let layer=0;layer<3;layer++){const crown=new THREE.Mesh(leafGeo[layer%2],mat(layer===1?C.treeLight:C.tree));crown.position.set(0,5.4+layer*2.7,0);crown.scale.setScalar(1-layer*.13);t.add(crown);}
+      t.position.set(TP[i].x+NX[i]*off,0,TP[i].z+NZ[i]*off);t.rotation.y=R()*6;t.scale.setScalar(.85+R()*.65);scene.add(t);
+    }
+    const hillGeo=new THREE.SphereGeometry(1,12,8);
+    for(let n=0;n<28;n++){const a=R()*Math.PI*2,d=260+R()*260,h=new THREE.Mesh(hillGeo,mat(n%2?C.mount1:C.mount2));h.position.set(Math.cos(a)*d,-18,Math.sin(a)*d);h.scale.set(65+R()*65,35+R()*40,65+R()*65);scene.add(h);}
+  } else if (theme === "desert") {
+    const cactusMat=mat("#527344"), rockMat=mat("#a66a43");
+    for(let n=0;n<95;n++){
+      const i=Math.floor(R()*N),side=R()<.5?-1:1,off=side*(KERB+10+R()*48),x=TP[i].x+NX[i]*off,z=TP[i].z+NZ[i]*off;
+      const cactus=new THREE.Group(),stem=new THREE.Mesh(new THREE.CylinderGeometry(.65,.85,5+R()*4,7),cactusMat);stem.position.y=3;cactus.add(stem);
+      for(const sign of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.28,.35,2.4,7),cactusMat);arm.position.set(sign*.9,2.6,0);arm.rotation.z=sign*.75;cactus.add(arm);}
+      cactus.position.set(x,0,z);cactus.scale.setScalar(.75+R()*.7);scene.add(cactus);
+      const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(2+R()*3,0),rockMat);rock.position.set(x+NX[i]*3,1,z+NZ[i]*3);rock.scale.y=.55;scene.add(rock);
+    }
+    const duneMat=mat("#d7a66c");
+    for(let n=0;n<26;n++){const a=R()*Math.PI*2,d=300+R()*300,dune=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),duneMat);dune.position.set(Math.cos(a)*d,-20,Math.sin(a)*d);dune.scale.set(90+R()*100,22+R()*15,65+R()*75);scene.add(dune);}
+  } else {
+    const trunkGeo=new THREE.CylinderGeometry(.35,.5,2.2,7);
+    for(let n=0;n<125;n++){
+      const i=Math.floor(R()*N),side=R()<.5?-1:1,off=side*(KERB+8+R()*40),pine=new THREE.Group();
+      const trunk=new THREE.Mesh(trunkGeo,mat("#5b5149"));trunk.position.y=1.1;pine.add(trunk);
+      for(let layer=0;layer<4;layer++){const cone=new THREE.Mesh(new THREE.ConeGeometry(3.7-layer*.55,6.8,8),mat(layer===0?C.treeLight:C.tree));cone.position.y=3.8+layer*2.1;pine.add(cone);}
+      pine.position.set(TP[i].x+NX[i]*off,0,TP[i].z+NZ[i]*off);pine.scale.setScalar(.8+R()*.75);scene.add(pine);
+    }
+    const peakGeo=new THREE.ConeGeometry(42,105,7);
+    for(let n=0;n<30;n++){const a=(n/30)*Math.PI*2+R()*.2,d=320+R()*180,peak=new THREE.Mesh(peakGeo,mat(n%2?C.mount2:C.mount1));peak.position.set(Math.cos(a)*d,42,Math.sin(a)*d);peak.scale.set(1+R()*.8,.9+R()*.9,1+R()*.8);scene.add(peak);}
   }
   // Soleil : disque plat, sans brouillard
   sunMesh = new THREE.Mesh(new THREE.CircleGeometry(38, 24), new THREE.MeshBasicMaterial({ color: C.sun, fog: false }));
   scene.add(sunMesh);
 
   camera = new THREE.PerspectiveCamera(68, 1, 0.5, 900);
-  renderer = new THREE.WebGLRenderer({ canvas: $("#view"), antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  if (!renderer) { renderer = new THREE.WebGLRenderer({ canvas: $("#view"), antialias: true }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); }
   resize();
 }
 function resize() {
@@ -541,8 +566,8 @@ function stepKart(k, dt, inp, racing) {
   }
   const off = Math.abs(lat) > ROAD;
   const boostM = k.boost > 0 ? 1.45 : 1;
-  const maxS = (38 + ch.st[0] * 6) * boostM * (off ? 0.55 : 1);
-  const acc = (14 + ch.st[1] * 5) * (off ? 0.6 : 1) * (k.boost > 0 ? 1.4 : 1);
+  const maxS = (29 + ch.st[0] * 4.2) * boostM * (off ? 0.55 : 1);
+  const acc = (10 + ch.st[1] * 3.2) * (off ? 0.6 : 1) * (k.boost > 0 ? 1.3 : 1);
   if (k.boost > 0) k.boost -= dt;
   if (k.shield > 0) k.shield -= dt;
   if (k.spin > 0) {
@@ -780,7 +805,7 @@ function addChatMessage(author, message, mine) {
 function toggleChat(force) {
   chatOpen = typeof force === "boolean" ? force : !chatOpen;
   $("#chatPanel").classList.toggle("hidden", !chatOpen);
-  if (chatOpen) { $("#chatUnread").classList.add("hidden"); $("#chatUnread").textContent = "0"; $("#chatInput").focus(); }
+  if (chatOpen) { $("#chatUnread").classList.add("hidden"); $("#chatUnread").textContent = "0"; } else { $("#chatInput").blur(); }
 }
 $("#chatToggle").addEventListener("click", () => toggleChat());
 $("#chatClose").addEventListener("click", () => toggleChat(false));
@@ -996,12 +1021,17 @@ function step(now) {
       hitTests(dt);
       checkBoxes();
       respawnBoxes();
-      if (me.prog >= LAPS * N && !myFin) {
+      const lapsTarget = solo ? 5 : LAPS;
+      if (me.prog >= lapsTarget * N && !myFin) {
         myFin = performance.now() - raceStart; me.fin = true; me.finT = myFin;
-        send({ t: "fin", t2: myFin });
-        setTimeout(() => showResults(), solo ? 900 : 15000);
+        if (solo && trackMapIndex < TRACKS.length - 1) advanceSoloMap();
+        else {
+          send({ t: "fin", t2: myFin });
+          if (solo) showResults();
+          else setTimeout(() => showResults(), 15000);
+        }
       }
-      if (myFin != null && (partnerFin != null || solo)) showResults();
+      if (!solo && myFin != null && partnerFin != null) showResults();
     }
   }
   // Le partenaire : position extrapolée puis rapprochée de la position reçue
@@ -1030,8 +1060,9 @@ function step(now) {
   updateRanks();
   // remettre le hud du tour et de la minute
   if (phase === "race" || phase === "done") {
-    const lapN = Math.max(1, Math.min(LAPS, Math.floor(me.prog / N) + 1));
-    $("#lap").textContent = `Tour ${lapN}/${LAPS}`;
+    const lapsTarget = solo ? 5 : LAPS;
+    const lapN = Math.max(1, Math.min(lapsTarget, Math.floor(me.prog / N) + 1));
+    $("#lap").textContent = `${TRACKS[trackMapIndex].name} · Tour ${lapN}/${lapsTarget}`;
     $("#timer").textContent = fmt(performance.now() - raceStart);
   }
 }
@@ -1045,6 +1076,55 @@ function updateRanks() {
   const ahead = other.prog > me.prog ? 2 : 1;
   $("#posN").textContent = String(ahead);
   $("#posOf").textContent = "/2";
+}
+function disposeCurrentScene() {
+  if (!scene) return;
+  scene.traverse((obj) => {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+      materials.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
+    }
+  });
+  scene.clear();
+}
+function advanceSoloMap() {
+  if (phase === "transition") return;
+  phase = "transition";
+  const next = TRACKS[trackMapIndex + 1];
+  $("#msg").textContent = "ARRIVÉE !  Prochaine piste : " + next.name;
+  $("#msg").classList.add("show");
+  setTimeout(() => {
+    if (phase !== "transition") return;
+    trackMapIndex++;
+    disposeCurrentScene();
+    buildTrack();
+    buildScene();
+    buildBoxMeshes();
+    resize();
+    resetRace();
+    setSlot(null);
+    myFin = null; partnerFin = null;
+    input.up = input.down = input.left = input.right = false;
+    phase = "count";
+    let count = 3;
+    $("#msg").classList.remove("show");
+    const tick = () => {
+      if (phase !== "count") return;
+      if (count > 0) {
+        $("#count").textContent = String(count--);
+        $("#count").classList.remove("hidden");
+        setTimeout(tick, 850);
+      } else {
+        $("#count").textContent = "GO !";
+        raceStart = performance.now();
+        phase = "race";
+        setTimeout(() => $("#count").classList.add("hidden"), 650);
+        flash(TRACKS[trackMapIndex].name);
+      }
+    };
+    tick();
+  }, 2600);
 }
 function showResults() {
   if (phase === "done" || !me) return;
