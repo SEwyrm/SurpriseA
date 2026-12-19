@@ -63,8 +63,8 @@ button,input{font:inherit}
 #pos{left:14px;top:max(12px,env(safe-area-inset-top));display:flex;align-items:flex-end;gap:6px}
 #pos b{font-size:clamp(56px,12vw,96px);font-weight:800;line-height:.8;color:var(--yellow);text-shadow:4px 4px 0 var(--ink)}
 #pos span{font-family:var(--mono);font-size:18px;padding-bottom:4px}
-#lap{left:14px;top:calc(max(12px,env(safe-area-inset-top)) + 100px);font-family:var(--mono);font-size:14px;background:var(--ink);padding:6px 10px;border:2px solid var(--paper)}
-#timer{right:14px;top:max(12px,env(safe-area-inset-top));font-family:var(--mono);font-size:22px;background:var(--ink);padding:6px 10px;border:2px solid var(--paper)}
+#lap{left:14px;top:calc(max(12px,env(safe-area-inset-top)) + 100px);font-family:var(--mono);font-size:14px;background:rgba(12,19,25,.86);padding:7px 11px;border:1px solid rgba(255,255,255,.55);border-radius:7px;backdrop-filter:blur(8px)}
+#timer{right:14px;top:max(12px,env(safe-area-inset-top));font-family:var(--mono);font-size:22px;background:rgba(12,19,25,.86);padding:7px 11px;border:1px solid rgba(255,255,255,.55);border-radius:7px;backdrop-filter:blur(8px)}
 #itemBtn{pointer-events:auto;position:absolute;left:14px;bottom:max(14px,env(safe-area-inset-bottom));width:84px;height:84px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;padding:0}
 #itemBtn svg{width:52px;height:52px}
 #itemBtn.empty{opacity:.45}
@@ -92,10 +92,7 @@ button,input{font:inherit}
 #steer .right{right:0;justify-content:flex-end;padding-right:max(8px,env(safe-area-inset-right))}
 #steer svg{width:84px;height:84px;transition:transform .08s}
 #steer .side:active svg{transform:scale(.9)}
-#gasBtn{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;pointer-events:auto;width:116px;height:58px;border:3px solid var(--ink);border-radius:16px;background:var(--yellow);color:var(--ink);font-weight:900;font-size:13px;letter-spacing:.04em;box-shadow:4px 4px 0 var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
-#gasBtn:active,#gasBtn.active{background:var(--orange);color:white;transform:translateX(-50%) scale(.96)}
 @media (orientation:landscape){
-  #gasBtn{bottom:max(12px,env(safe-area-inset-bottom));left:50%;width:108px;height:48px}
   #itemBtn{bottom:max(70px,calc(env(safe-area-inset-bottom) + 58px));}
   #pos{left:max(18px,env(safe-area-inset-left));top:12px}
   #pos b{font-size:clamp(44px,9vh,76px)}
@@ -112,6 +109,27 @@ button,input{font:inherit}
 }
 @media (hover:hover) and (pointer:fine){ #steer{display:none} }
 #res .box{max-height:88vh;overflow:auto}
+
+#chatToggle{position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));z-index:4;border:1px solid rgba(255,255,255,.7);border-radius:9px;background:rgba(12,19,25,.86);color:#fff;padding:11px 15px;font:700 12px var(--mono);letter-spacing:.08em;backdrop-filter:blur(8px)}
+#chatUnread{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:20px;background:#e14d43;color:#fff;margin-left:5px}
+#chatPanel{position:absolute;z-index:8;right:14px;bottom:max(66px,calc(env(safe-area-inset-bottom) + 58px));width:min(340px,calc(100vw - 28px));height:min(390px,58vh);background:rgba(13,20,27,.96);border:1px solid rgba(255,255,255,.24);border-radius:14px;color:#f5f7f8;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 44px rgba(0,0,0,.4);backdrop-filter:blur(14px)}
+#chatPanel header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.14);font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+#chatClose{border:0;background:transparent;color:#fff;font-size:24px;padding:0 4px}
+#chatMessages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;font:12px/1.45 var(--mono)}
+.chatLine{display:flex;flex-direction:column;gap:2px;max-width:90%;align-self:flex-start;background:#26333e;padding:8px 10px;border-radius:10px 10px 10px 2px;overflow-wrap:anywhere}
+.chatLine.mine{align-self:flex-end;background:#234f59;border-radius:10px 10px 2px 10px}
+.chatLine strong{font-size:10px;color:#9ed5dc}
+#chatForm{display:flex;gap:6px;padding:9px;border-top:1px solid rgba(255,255,255,.14)}
+#chatInput{min-width:0;flex:1;border:1px solid #53616b;border-radius:8px;background:#18232c;color:#fff;padding:10px;font:12px var(--mono);outline:none}
+#chatForm button{border:0;border-radius:8px;background:#e3b95a;color:#15202a;padding:0 12px;font-weight:800;font-size:12px}
+#itemReveal{position:absolute;z-index:7;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 62px);transform:translateX(-50%);width:min(360px,calc(100vw - 28px));display:flex;align-items:center;gap:13px;padding:12px 15px;border:1px solid rgba(255,255,255,.25);border-radius:13px;background:rgba(12,20,27,.94);color:#fff;box-shadow:0 12px 36px rgba(0,0,0,.35);backdrop-filter:blur(14px);animation:itemIn .22s ease-out}
+#itemReveal .itemRevealIcon{width:48px;height:48px;flex:0 0 48px;border-radius:10px;background:#273640;display:grid;place-items:center}
+#itemReveal svg{width:38px;height:38px}
+#itemReveal small{display:block;color:#e3b95a;font:700 9px var(--mono);letter-spacing:.12em}
+#itemReveal strong{display:block;font:800 16px var(--display);margin-top:2px}
+#itemReveal p{margin:3px 0 0;color:#d0d9df;font:10px/1.4 var(--mono)}
+@keyframes itemIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (orientation:landscape){#chatPanel{height:min(330px,66vh);bottom:max(62px,calc(env(safe-area-inset-bottom) + 50px))}#chatToggle{bottom:max(12px,env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -123,10 +141,12 @@ button,input{font:inherit}
       <p>Une course à deux, sur le même circuit. Vous voyez la même chose, au même moment. Trois tours, des boîtes à objets, et une seule ligne d'arrivée.</p>
     </div>
 
-    <div class="sec">01 — TON PILOTE</div>
+    <div class="sec">01 — TON PSEUDO</div>
+    <input class="field" id="pseudoIn" maxlength="16" placeholder="TON PSEUDO" value="Pilote" aria-label="Ton pseudo" style="width:min(100%,320px);letter-spacing:.04em;text-transform:none">
+    <div class="sec">02 — TON PILOTE</div>
     <div class="chars" id="chars" role="group" aria-label="Pilote"></div>
 
-    <div class="sec">02 — LA COURSE</div>
+    <div class="sec">03 — LA COURSE</div>
     <div class="tabs" role="tablist">
       <button class="tab on" role="tab" aria-selected="true" data-tab="multi">À deux</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="solo">Seul</button>
@@ -163,7 +183,13 @@ button,input{font:inherit}
   <button id="itemBtn" class="empty" aria-label="Aucun objet"><span>Aucun objet</span></button>
   <div class="hud" id="msg" role="status" aria-live="polite"></div>
   <div class="hud hidden" id="count"></div>
-  <button id="gasBtn" type="button" aria-label="Accélérer">ACCÉLÉRER</button>
+  <button id="chatToggle" aria-label="Ouvrir le chat">CHAT <span id="chatUnread" class="hidden">0</span></button>
+  <section id="chatPanel" class="hidden" aria-label="Chat de course">
+    <header><strong>Discussion</strong><button id="chatClose" aria-label="Fermer le chat">×</button></header>
+    <div id="chatMessages" aria-live="polite"></div>
+    <form id="chatForm"><input id="chatInput" maxlength="160" placeholder="Écrire un message…" autocomplete="off"><button type="submit">Envoyer</button></form>
+  </section>
+  <div id="itemReveal" class="hidden" role="status"><div class="itemRevealIcon" id="revealIcon"></div><div><small>OBJET RÉCUPÉRÉ</small><strong id="revealName"></strong><p id="revealDesc"></p></div></div>
   <div id="steer" aria-label="Commandes tactiles">
     <button class="side left" data-k="left" aria-label="Tourner à gauche"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="#f6ead6" fill-opacity=".22" stroke="#f6ead6" stroke-width="3"/><polyline points="46,22 28,40 46,58" fill="none" stroke="#f6ead6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="side right" data-k="right" aria-label="Tourner à droite"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="#f6ead6" fill-opacity=".22" stroke="#f6ead6" stroke-width="3"/><polyline points="34,22 52,40 34,58" fill="none" stroke="#f6ead6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -223,8 +249,8 @@ const LAPS = 3;
 const ROAD = 8, KERB = 9.4, WALL = 14;
 const TP = [], TX = [], TZ = [], NX = [], NZ = [], TH = [];
 let TRACK_LEN = 0;
-const BOX_SPOTS = [0.10, 0.27, 0.45, 0.62, 0.79, 0.93];
-const BOX_LAT = [-3.2, 0, 3.2];
+const BOX_SPOTS = [0.07, 0.23, 0.40, 0.58, 0.76, 0.92];
+const BOX_LAT = [-4.6, 4.6];
 const BOXES = [];          // {i, lat, x, z}
 const SCENE_SEED = 20260619;
 
@@ -258,9 +284,9 @@ function rng(seed) { let s = seed >>> 0; return () => { s ^= s << 13; s >>>= 0; 
 
 /* ================= Palette affiche ================= */
 const C = {
-  sky1: "#ff8f6b", sky2: "#ffe2bf", ground: "#1f8a85", groundDark: "#17706c",
-  road: "#3a2a48", roadAlt: "#42314f", kerbA: "#ff5c8a", kerbB: "#f6ead6",
-  tree: "#14524e", treeLight: "#1f8a85", mount1: "#d9673a", mount2: "#8a3d5c", sun: "#ffd23f", paper: "#f6ead6", ink: "#1d1626"
+  sky1: "#79b8df", sky2: "#c5d8df", ground: "#47734a", groundDark: "#315b38",
+  road: "#34383d", roadAlt: "#3b4045", kerbA: "#d94b43", kerbB: "#e8e8df",
+  tree: "#254b32", treeLight: "#426c43", mount1: "#64746c", mount2: "#87918a", sun: "#f4e7b0", paper: "#f3f5f4", ink: "#111820"
 };
 
 /* ================= Rendu ================= */
@@ -301,10 +327,10 @@ function buildScene() {
   sctx.fillStyle = sg; sctx.fillRect(0, 0, 4, 256);
   const tex = new THREE.CanvasTexture(sky); tex.colorSpace = THREE.SRGBColorSpace;
   scene.background = tex;
-  scene.fog = new THREE.Fog(C.sky2, 160, 520);
+  scene.fog = new THREE.Fog(C.sky2, 260, 760);
 
-  scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2a48, 0.9));
-  const sun = new THREE.DirectionalLight(0xffe8c0, 1.1); sun.position.set(-80, 120, 60); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xe5f2ff, 0x26372b, 1.15));
+  const sun = new THREE.DirectionalLight(0xfff4df, 1.65); sun.position.set(-80, 150, 60); scene.add(sun);
 
   // Sol
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), mat(C.ground));
@@ -367,7 +393,7 @@ function resize() {
 }
 
 /* ================= Karts et objets ================= */
-function buildKart(ch) {
+function buildKart(ch, pseudo) {
   const g = new THREE.Group();
   const col = new THREE.Color(ch.col);
   const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.8, 3.2), mat(col));
@@ -387,43 +413,46 @@ function buildKart(ch) {
   for (const [x, z] of [[1.2, 1.1], [-1.2, 1.1], [1.2, -1.1], [-1.2, -1.1]]) {
     const w = new THREE.Mesh(wheelGeo, wheelMat); w.rotation.z = Math.PI / 2; w.position.set(x, 0.46, z); g.add(w);
   }
-  // Tête : visage simple, regard vers l'avant (+z)
-  const head = new THREE.Group(); head.position.set(0, 2.05, 0.1); g.add(head);
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), mat("#f2c79b"));
-  head.add(face);
-  for (const sx of [-0.22, 0.22]) {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 5), mat(C.ink));
-    e.position.set(sx, 0.08, 0.55); head.add(e);
+  // Habitacle bas, pare-brise teinté et détails de carrosserie.
+  const glass = new THREE.MeshPhysicalMaterial({ color: "#8eb8c9", metalness: 0.28, roughness: 0.18, transparent: true, opacity: 0.82 });
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.72, 1.55), mat("#202d38", { metalness: 0.65, roughness: 0.3 }));
+  cabin.position.set(0, 1.42, -0.18); g.add(cabin);
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.56, 0.08), glass);
+  windshield.position.set(0, 1.48, 0.61); windshield.rotation.x = -0.18; g.add(windshield);
+  const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.5, 0.07), glass);
+  rearGlass.position.set(0, 1.48, -0.96); rearGlass.rotation.x = 0.18; g.add(rearGlass);
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.18, 1.0), mat(col, { metalness: 0.62, roughness: 0.25 }));
+  hood.position.set(0, 1.12, 1.0); g.add(hood);
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.22, 0.22), mat("#151b21", { metalness: 0.7, roughness: 0.28 }));
+  bumper.position.set(0, 0.48, 1.68); g.add(bumper);
+  const grille = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.18, 0.04), mat("#0d1116"));
+  grille.position.set(0, 0.78, 1.63); g.add(grille);
+  const lampMat = new THREE.MeshStandardMaterial({ color: "#fff2c4", emissive: "#c7a86c", emissiveIntensity: 0.45 });
+  for (const x of [-0.72, 0.72]) {
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.08), lampMat);
+    lamp.position.set(x, 0.98, 1.61); g.add(lamp);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.08), mat("#a52c2c", { emissive: "#541010" }));
+    tail.position.set(x, 0.86, -1.62); g.add(tail);
   }
-  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.66, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2.2), mat(col));
-  hairTop.position.y = 0.12; head.add(hairTop);
-  switch (ch.acc) {
-    case "goggles": {
-      const gg = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 0.2), mat(C.ink)); gg.position.set(0, 0.2, 0.55); head.add(gg);
-      break;
-    }
-    case "cap": {
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.2, 10), mat(C.paper)); cap.position.y = 0.6; head.add(cap);
-      break;
-    }
-    case "hood": {
-      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 6, 0, Math.PI * 2, Math.PI / 4, Math.PI * 0.75), mat(C.ink)); hd.position.y = 0.05; head.add(hd);
-      break;
-    }
-    case "antenna": {
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 4), mat(C.ink)); st.position.set(0, 0.9, 0); head.add(st);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 5), mat(C.pink || "#ff5c8a")); ball.position.set(0, 1.45, 0); head.add(ball);
-      break;
-    }
-    case "beard": {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.4, 0.3), mat(C.ink)); b.position.set(0, -0.36, 0.42); head.add(b);
-      break;
-    }
-    case "cone": {
-      const cn = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.1, 6), mat(C.paper)); cn.position.y = 0.95; head.add(cn);
-      break;
-    }
+  const spoilerBar = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.12, 0.32), mat("#171c22", { metalness: 0.65, roughness: 0.28 }));
+  spoilerBar.position.set(0, 1.62, -1.48); g.add(spoilerBar);
+  for (const x of [-0.62, 0.62]) {
+    const support = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.38, 0.1), mat("#171c22"));
+    support.position.set(x, 1.43, -1.48); g.add(support);
   }
+  const rimGeo = new THREE.CylinderGeometry(0.23, 0.23, 0.42, 12);
+  const rimMat = new THREE.MeshStandardMaterial({ color: "#aeb8bf", metalness: 0.9, roughness: 0.22 });
+  for (const [x, z] of [[1.205, 1.1], [-1.205, 1.1], [1.205, -1.1], [-1.205, -1.1]]) {
+    const rim = new THREE.Mesh(rimGeo, rimMat); rim.rotation.z = Math.PI / 2; rim.position.set(x, 0.46, z); g.add(rim);
+  }
+  const tagCanvas = document.createElement("canvas"); tagCanvas.width = 512; tagCanvas.height = 128;
+  const tagCtx = tagCanvas.getContext("2d");
+  tagCtx.fillStyle = "rgba(10,16,22,.82)"; tagCtx.beginPath(); tagCtx.roundRect(12, 12, 488, 104, 24); tagCtx.fill();
+  tagCtx.strokeStyle = "#f4f5f2"; tagCtx.lineWidth = 5; tagCtx.stroke();
+  tagCtx.fillStyle = "#ffffff"; tagCtx.font = "bold 48px Arial"; tagCtx.textAlign = "center"; tagCtx.textBaseline = "middle"; tagCtx.fillText(String(pseudo || "Pilote").slice(0,16), 256, 65);
+  const tagTex = new THREE.CanvasTexture(tagCanvas);
+  const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tagTex, transparent: true, depthTest: false }));
+  tag.position.set(0, 4.2, 0); tag.scale.set(6.2, 1.55, 1); tag.renderOrder = 20; g.add(tag);
   // Effets : bouclier et flamme de boost
   const bubble = new THREE.Mesh(new THREE.SphereGeometry(2.6, 12, 8), new THREE.MeshBasicMaterial({ color: "#7fe7ff", transparent: true, opacity: 0.22, depthWrite: false }));
   bubble.position.y = 1.4; bubble.visible = false; g.add(bubble); g.userData.bubble = bubble;
@@ -462,6 +491,9 @@ let partnerFin = null, myFin = null;
 let solo = false, readyMe = false, readyPartner = false;
 let last = performance.now(), lastSend = 0;
 const input = { up: false, down: false, left: false, right: false, use: false };
+const AUTO_DRIVE = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
+let myPseudo = "Pilote", partnerPseudo = "Adversaire";
+let chatOpen = false;
 
 let otherSeen = 0;
 let msgT = 0;
@@ -487,8 +519,8 @@ function resetRace() {
 function rebuildKarts() {
   if (meKart) scene.remove(meKart);
   if (otKart) scene.remove(otKart);
-  meKart = buildKart(CHARS[me.ch]); scene.add(meKart);
-  otKart = other ? buildKart(CHARS[other.ch]) : null;
+  meKart = buildKart(CHARS[me.ch], myPseudo); scene.add(meKart);
+  otKart = other ? buildKart(CHARS[other.ch], partnerPseudo) : null;
   if (otKart) scene.add(otKart);
 }
 
@@ -551,7 +583,18 @@ const ITEM_ICON = {
   shell:  '<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="16" fill="#ff5c8a" stroke="#1d1626" stroke-width="3"/><circle cx="26" cy="26" r="5" fill="#f6ead6" stroke="#1d1626" stroke-width="2"/></svg>',
   shield: '<svg viewBox="0 0 52 52"><path d="M26 6 44 12v14c0 11-8 18-18 20C16 44 8 37 8 26V12z" fill="#7fe7ff" stroke="#1d1626" stroke-width="3" stroke-linejoin="round"/></svg>'
 };
-const ITEM_NAME = { boost: "Turbo", banana: "Banane", shell: "Carapace", shield: "Bouclier" };
+const ITEM_NAME = { boost: "Turbo", banana: "Piège glissant", shell: "Missile", shield: "Bouclier" };
+const ITEM_DESC = { boost: "Déclenche une poussée de nitro pour dépasser.", banana: "Dépose un piège sur la piste pour faire déraper un rival.", shell: "Envoie un projectile vers l’avant pour ralentir un adversaire.", shield: "Protège des pièges et des projectiles pendant quelques secondes." };
+let revealTimer = null;
+function showItemReveal(item) {
+  const panel = $("#itemReveal");
+  $("#revealIcon").innerHTML = ITEM_ICON[item] || "";
+  $("#revealName").textContent = ITEM_NAME[item] || "Objet mystère";
+  $("#revealDesc").textContent = ITEM_DESC[item] || "Un atout pour la course.";
+  panel.classList.remove("hidden");
+  clearTimeout(revealTimer);
+  revealTimer = setTimeout(() => panel.classList.add("hidden"), 3600);
+}
 function setSlot(item) {
   slot = item;
   const b = $("#itemBtn");
@@ -636,7 +679,7 @@ function grantBox(idx, requesterIsGuest) {
   boxes[idx] = { taken: true, until: performance.now() + 6000 };
   const item = rollItem();
   if (requesterIsGuest) send({ t: "grant", item });
-  else if (!slot) setSlot(item);
+  else if (!slot) { setSlot(item); showItemReveal(item); }
   broadcastBoxes();
   return true;
 }
@@ -666,7 +709,7 @@ function wire(conn) {
   conns.push(conn);
   conn.on("open", () => {
     setPartner(true);
-    conn.send({ t: "hello", ch: myCh });
+    conn.send({ t: "hello", ch: myCh, pseudo: myPseudo });
     if (isHost) conn.send({ t: "boxes", taken: boxes.map((b) => b.taken) });
   });
   conn.on("data", onData);
@@ -676,8 +719,8 @@ function wire(conn) {
 function onData(m) {
   switch (m.t) {
     case "hello":
-      partnerCh = m.ch; setPartner(true);
-      $("#pillPaTxt").textContent = "partenaire : " + CHARS[partnerCh].name;
+      partnerCh = m.ch; partnerPseudo = String(m.pseudo || "Adversaire").slice(0,16); setPartner(true);
+      $("#pillPaTxt").textContent = "partenaire : " + partnerPseudo;
       break;
     case "start": beginCountdown(); break;
     case "reset": doReset(); break;
@@ -692,13 +735,14 @@ function onData(m) {
       mergeRemoteItems(m.items);
       break;
     case "pick": if (isHost) grantBox(m.i, true); break;
-    case "grant": setSlot(m.item); flash("Objet : " + ITEM_NAME[m.item]); break;
+    case "grant": setSlot(m.item); showItemReveal(m.item); break;
     case "boxes": boxes = m.taken.map((t) => ({ taken: t })); renderBoxes(); break;
     case "gone": {
       const it = items.get(m.id);
       if (it && it.mine) { items.delete(m.id); removeItemMesh(m.id); }
       break;
     }
+    case "chat": addChatMessage(m.pseudo || partnerPseudo, m.text || "", false); break;
     case "fin": partnerFin = m.t2; break;
   }
 }
@@ -719,6 +763,35 @@ function mergeRemoteItems(list) {
     if (!it.mine && !seen.has(id)) { items.delete(id); removeItemMesh(id); }
   }
 }
+function addChatMessage(author, message, mine) {
+  const list = $("#chatMessages");
+  if (!list) return;
+  const row = document.createElement("div");
+  row.className = "chatLine" + (mine ? " mine" : "");
+  const who = document.createElement("strong"); who.textContent = author;
+  const body = document.createElement("span"); body.textContent = message;
+  row.append(who, body); list.appendChild(row);
+  while (list.children.length > 50) list.removeChild(list.firstChild);
+  list.scrollTop = list.scrollHeight;
+  if (!mine && !chatOpen) {
+    const badge = $("#chatUnread"); badge.textContent = String((Number(badge.textContent) || 0) + 1); badge.classList.remove("hidden");
+  }
+}
+function toggleChat(force) {
+  chatOpen = typeof force === "boolean" ? force : !chatOpen;
+  $("#chatPanel").classList.toggle("hidden", !chatOpen);
+  if (chatOpen) { $("#chatUnread").classList.add("hidden"); $("#chatUnread").textContent = "0"; $("#chatInput").focus(); }
+}
+$("#chatToggle").addEventListener("click", () => toggleChat());
+$("#chatClose").addEventListener("click", () => toggleChat(false));
+$("#chatForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const field = $("#chatInput"), message = field.value.trim().slice(0,160);
+  if (!message) return;
+  addChatMessage(myPseudo, message, true);
+  if (!solo) send({ t: "chat", pseudo: myPseudo, text: message });
+  field.value = "";
+});
 function setPartner(on) {
   $("#pillPa").classList.toggle("on", on);
   if (!on) $("#pillPaTxt").textContent = "en attente de votre partenaire";
@@ -917,7 +990,7 @@ function step(now) {
   last = now;
   if (!me) return;
   if (phase === "race" || phase === "count") {
-    stepKart(me, dt, { up: input.up, down: input.down, left: input.left, right: input.right }, phase === "race");
+    stepKart(me, dt, { up: input.up || AUTO_DRIVE, down: input.down, left: input.left, right: input.right }, phase === "race");
     if (phase === "race") {
       updateItems(dt);
       hitTests(dt);
@@ -998,8 +1071,9 @@ function loop(now) {
 
 /* ================= Démarrage ================= */
 buildChars();
-$("#createBtn").onclick = () => { menuMsg(""); hostRoom(); };
-$("#joinBtn").onclick = () => joinRoom($("#codeIn").value);
+$("#pseudoIn").addEventListener("input", () => { myPseudo = $("#pseudoIn").value.trim().slice(0,16) || "Pilote"; });
+$("#createBtn").onclick = () => { myPseudo = $("#pseudoIn").value.trim().slice(0,16) || "Pilote"; menuMsg(""); hostRoom(); };
+$("#joinBtn").onclick = () => { myPseudo = $("#pseudoIn").value.trim().slice(0,16) || "Pilote"; joinRoom($("#codeIn").value); };
 $("#codeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") joinRoom($("#codeIn").value); });
 $("#copyBtn").onclick = async () => { try { await navigator.clipboard.writeText(link); $("#copyBtn").textContent = "Lien copié"; } catch (e) { $("#copyBtn").textContent = "Copiez le lien ci-dessus"; } };
 document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
@@ -1007,7 +1081,7 @@ document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
   $("#panelMulti").classList.toggle("hidden", t.dataset.tab !== "multi");
   $("#panelSolo").classList.toggle("hidden", t.dataset.tab !== "solo");
 });
-$("#soloBtn").onclick = () => { menuMsg(""); startSolo(); };
+$("#soloBtn").onclick = () => { myPseudo = $("#pseudoIn").value.trim().slice(0,16) || "Pilote"; menuMsg(""); startSolo(); };
 
 /* Lancement de la course : quand la connexion est établie */
 const enterOnConnect = () => {
