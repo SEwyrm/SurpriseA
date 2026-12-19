@@ -1361,27 +1361,59 @@ function randomCode() { const a = "abcdefghjkmnpqrstuvwxyz23456789"; let s = "";
 
 /* ================= Musique originale mini-jeu ================= */
 let musicCtx = null, musicTimer = null, musicEnabled = true, musicStep = 0, musicNext = 0;
-const melody = [659.25,0,783.99,0,987.77,783.99,659.25,0,587.33,0,659.25,0,783.99,659.25,587.33,0,523.25,0,659.25,0,783.99,987.77,783.99,0,659.25,587.33,523.25,0,587.33,659.25,523.25,0];
-const bassline = [130.81,0,0,0,174.61,0,0,0,196,0,0,0,146.83,0,0,0];
-function playTone(freq, start, duration, type, volume) {
-  if (!musicCtx || !freq) return;
-  const osc=musicCtx.createOscillator(), gain=musicCtx.createGain();
-  osc.type=type; osc.frequency.setValueAtTime(freq,start);
-  gain.gain.setValueAtTime(0.0001,start);
-  gain.gain.exponentialRampToValueAtTime(volume,start+0.012);
-  gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
-  osc.connect(gain); gain.connect(musicCtx.destination);
-  osc.start(start); osc.stop(start+duration+0.025);
+/* Beat trap original, généré en direct (pas d'extrait d'artiste) :
+   tempo demi-temps, 808 glissantes, caisse claire sur le temps 3, roulements de hi-hat,
+   nappe sombre et petites notes de cloche. Une mesure = 16 pas de 0,11 s. */
+let musicMaster = null, musicNoise = null;
+const TRAP_STEP = 0.11;
+const TRAP_CHORDS = [[220, 261.63, 329.63], [174.61, 207.65, 261.63]]; // Am puis Fm
+const TRAP_808 = [55, 0, 0, 0, 0, 0, 55, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43.65, 0, 0, 0, 0, 0, 49, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const TRAP_BELL = { 3: 440, 11: 523.25, 19: 659.25, 27: 587.33, 30: 523.25 };
+function makeNoise(ctx) {
+  const b = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate), d = b.getChannelData(0);
+  for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
+  return b;
+}
+function trapNoise(t, dur, vol, hp) {
+  const src = musicCtx.createBufferSource(), f = musicCtx.createBiquadFilter(), g = musicCtx.createGain();
+  src.buffer = musicNoise; f.type = "highpass"; f.frequency.value = hp;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(musicMaster); src.start(t, Math.random() * 0.3); src.stop(t + dur + 0.02);
+}
+function trap808(t, freq, dur) {
+  const o = musicCtx.createOscillator(), g = musicCtx.createGain();
+  o.frequency.setValueAtTime(freq * 2.4, t); o.frequency.exponentialRampToValueAtTime(freq, t + 0.09);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(musicMaster); o.start(t); o.stop(t + dur + 0.02);
+}
+function trapPad(t, notes, dur) {
+  const f = musicCtx.createBiquadFilter(), g = musicCtx.createGain();
+  f.type = "lowpass"; f.frequency.value = 900; f.Q.value = 2;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  f.connect(g); g.connect(musicMaster);
+  for (const n of notes) for (const det of [-6, 6]) {
+    const o = musicCtx.createOscillator(); o.type = "sawtooth"; o.frequency.value = n; o.detune.value = det;
+    o.connect(f); o.start(t); o.stop(t + dur + 0.05);
+  }
+}
+function trapBell(t, freq) {
+  const o = musicCtx.createOscillator(), g = musicCtx.createGain();
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+  o.connect(g); g.connect(musicMaster); o.start(t); o.stop(t + 1);
 }
 function scheduleMusic() {
-  if (!musicCtx || !musicEnabled) return;
-  const beat=0.22;
-  while (musicNext < musicCtx.currentTime+0.32) {
-    const m=melody[musicStep%melody.length], b=bassline[Math.floor(musicStep/2)%bassline.length];
-    if(m) playTone(m,musicNext,0.17,"square",0.035);
-    if(b) playTone(b,musicNext,0.34,"triangle",0.075);
-    if(musicStep%4===0) playTone(90,musicNext,0.055,"sine",0.035);
-    musicNext+=beat; musicStep++;
+  if (!musicCtx) return;
+  while (musicNext < musicCtx.currentTime + 0.3) {
+    const k = musicStep % 32, t = musicNext, bar = (k >> 4) & 1, pos = k % 16;
+    if (pos === 0) trapPad(t, TRAP_CHORDS[bar], TRAP_STEP * 16);
+    if (TRAP_808[k]) trap808(t, TRAP_808[k], 0.5);
+    if (pos === 8) { trapNoise(t, 0.2, 0.35, 1800); }                       // caisse claire, temps 3
+    if (pos === 4 || pos === 12) trapNoise(t, 0.05, 0.12, 3500);           // claquement léger
+    trapNoise(t, 0.035, pos % 2 === 0 ? 0.09 : 0.05, 8000);                // hi-hat 16e
+    if (pos === 14) for (let r = 0; r < 4; r++) trapNoise(t + r * TRAP_STEP / 4, 0.03, 0.07, 8000); // roulement
+    if (TRAP_BELL[k]) trapBell(t, TRAP_BELL[k]);
+    musicNext += TRAP_STEP; musicStep++;
   }
 }
 function startMusic() {
@@ -1389,7 +1421,12 @@ function startMusic() {
   try {
     const AC=window.AudioContext||window.webkitAudioContext;
     if(!AC) return;
-    if(!musicCtx) { musicCtx=new AC(); musicNext=musicCtx.currentTime+0.05; }
+    if(!musicCtx) {
+      musicCtx=new AC(); musicNext=musicCtx.currentTime+0.05;
+      musicMaster=musicCtx.createGain(); musicMaster.gain.value=0.9;
+      const comp=musicCtx.createDynamicsCompressor(); musicMaster.connect(comp); comp.connect(musicCtx.destination);
+      musicNoise=makeNoise(musicCtx);
+    }
     musicCtx.resume();
     if(!musicTimer) musicTimer=setInterval(scheduleMusic,80);
     $("#musicToggle").textContent="♫ MUSIQUE ON";
