@@ -166,11 +166,37 @@ button,input{font:inherit}
   <div id="res" class="hidden"><div class="box" id="resBox"></div></div>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-(() => {
+async function ensureThree() {
+  if (window.THREE && window.THREE.WebGLRenderer) return;
+  const sources = [
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+    "https://unpkg.com/three@0.160.0/build/three.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"
+  ];
+  let lastError;
+  for (const src of sources) {
+    try {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.onload = () => window.THREE ? resolve() : reject(new Error("Bibliothèque chargée mais indisponible"));
+        script.onerror = () => reject(new Error("Source inaccessible : " + src));
+        document.head.appendChild(script);
+      });
+      if (window.THREE && window.THREE.WebGLRenderer) return;
+    } catch (error) {
+      lastError = error;
+      console.warn("Échec du chargement Three.js :", src, error);
+    }
+  }
+  throw new Error("Three.js est inaccessible depuis les trois serveurs. Vérifiez la connexion ou le bloqueur de contenu. " + (lastError ? lastError.message : ""));
+}
+(async () => {
 "use strict";
+await ensureThree();
 
 const $ = (s) => document.querySelector(s);
 
@@ -978,7 +1004,6 @@ const hostWatch = setInterval(() => {
     enterRace();
   }
 }, 200);
-if (typeof THREE === "undefined") menuMsg("Moteur 3D indisponible. Vérifiez votre connexion puis rechargez la page.");
 })();
 </script>
 </body>
