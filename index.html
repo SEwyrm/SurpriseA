@@ -382,6 +382,12 @@ function ribbon(getLR, colorAt, y) {
   return g;
 }
 
+// Distance minimale entre un point et le tracé complet : le décor ne doit jamais toucher la chaussée.
+function clearOf(x, z, minD) {
+  let bd = Infinity;
+  for (let i = 0; i < N; i++) { const dx = x - TP[i].x, dz = z - TP[i].z; const d = dx * dx + dz * dz; if (d < bd) bd = d; }
+  return Math.sqrt(bd) >= minD;
+}
 function buildScene() {
   scene = new THREE.Scene();
   const sky = document.createElement("canvas"); sky.width = 4; sky.height = 256;
@@ -427,6 +433,7 @@ function buildScene() {
     for(let n=0;n<56;n++){
       const i=Math.floor(R()*N),side=R()<.5?-1:1,off=38+R()*38;
       const x=TP[i].x+NX[i]*side*off,z=TP[i].z+NZ[i]*side*off;
+      if(!clearOf(x,z,30)) continue;
       const w=9+R()*11,h=7+R()*8,d=9+R()*13;
       const house=new THREE.Group(),wall=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMats[Math.floor(R()*wallMats.length)]);
       wall.position.y=h/2;house.add(wall);
@@ -449,6 +456,7 @@ function buildScene() {
     for(let i=0;i<N;i+=5){
       for(const side of [-1,1]){
         const x=TP[i].x+NX[i]*side*17,z=TP[i].z+NZ[i]*side*17;
+        if(!clearOf(x,z,KERB+3.5)) continue;
         const block=new THREE.Mesh(new THREE.BoxGeometry(3.1,.95,.62),Math.floor(i/5)%2?barrierRed:barrierWhite);
         block.position.set(x,.48,z);block.rotation.y=TH[i];scene.add(block);
       }
@@ -457,7 +465,7 @@ function buildScene() {
     const hillGeo=new THREE.SphereGeometry(1,16,10);
     for(let n=0;n<34;n++){
       const a=R()*Math.PI*2,d=330+R()*260,hill=new THREE.Mesh(hillGeo,mat(n%2?"#8da28e":"#a8b7a5"));
-      hill.position.set(Math.cos(a)*d,-12,Math.sin(a)*d);hill.scale.set(85+R()*90,35+R()*35,70+R()*80);scene.add(hill);
+      const hx=Math.cos(a)*d,hz=Math.sin(a)*d,hs=85+R()*90;hill.position.set(hx,-12,hz);hill.scale.set(hs,35+R()*35,70+R()*80);if(clearOf(hx,hz,hs+KERB+4))scene.add(hill);
     }
   } else if (theme === "forest") {
 
@@ -471,7 +479,7 @@ function buildScene() {
       t.position.set(TP[i].x+NX[i]*off,0,TP[i].z+NZ[i]*off);t.rotation.y=R()*6;t.scale.setScalar(.85+R()*.65);scene.add(t);
     }
     const hillGeo=new THREE.SphereGeometry(1,12,8);
-    for(let n=0;n<28;n++){const a=R()*Math.PI*2,d=260+R()*260,h=new THREE.Mesh(hillGeo,mat(n%2?C.mount1:C.mount2));h.position.set(Math.cos(a)*d,-18,Math.sin(a)*d);h.scale.set(65+R()*65,35+R()*40,65+R()*65);scene.add(h);}
+    for(let n=0;n<28;n++){const a=R()*Math.PI*2,d=260+R()*260,h=new THREE.Mesh(hillGeo,mat(n%2?C.mount1:C.mount2));const hx=Math.cos(a)*d,hz=Math.sin(a)*d,hs=65+R()*65;h.position.set(hx,-18,hz);h.scale.set(hs,35+R()*40,65+R()*65);if(clearOf(hx,hz,hs+KERB+4))scene.add(h);}
   } else if (theme === "desert") {
     const cactusMat=mat("#527344"), rockMat=mat("#a66a43");
     for(let n=0;n<0;n++){ // cactus et rochers proches retirés : tribunes GP à la place
@@ -482,7 +490,7 @@ function buildScene() {
       const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(2+R()*3,0),rockMat);rock.position.set(x+NX[i]*3,1,z+NZ[i]*3);rock.scale.y=.55;scene.add(rock);
     }
     const duneMat=mat("#d7a66c");
-    for(let n=0;n<26;n++){const a=R()*Math.PI*2,d=300+R()*300,dune=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),duneMat);dune.position.set(Math.cos(a)*d,-20,Math.sin(a)*d);dune.scale.set(90+R()*100,22+R()*15,65+R()*75);scene.add(dune);}
+    for(let n=0;n<26;n++){const a=R()*Math.PI*2,d=300+R()*300,dune=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),duneMat);const dx=Math.cos(a)*d,dz=Math.sin(a)*d,ds=90+R()*100;dune.position.set(dx,-20,dz);dune.scale.set(ds,22+R()*15,65+R()*75);if(clearOf(dx,dz,ds+KERB+4))scene.add(dune);}
   } else {
     const trunkGeo=new THREE.CylinderGeometry(.35,.5,2.2,7);
     for(let n=0;n<0;n++){ // sapins proches retirés : tribunes GP à la place
@@ -494,61 +502,72 @@ function buildScene() {
     const peakGeo=new THREE.ConeGeometry(42,105,7);
     for(let n=0;n<30;n++){const a=(n/30)*Math.PI*2+R()*.2,d=320+R()*180,peak=new THREE.Mesh(peakGeo,mat(n%2?C.mount2:C.mount1));peak.position.set(Math.cos(a)*d,42,Math.sin(a)*d);peak.scale.set(1+R()*.8,.9+R()*.9,1+R()*.8);scene.add(peak);}
   }
-  // Tribunes de Grand Prix : zone de sécurité vide entre la chaussée et le public.
-  // Les arbres/cactus/rochers proches sont désactivés pour éviter tout clipping visuel.
+  // Tribunes de Grand Prix : gradins, public en quatre rangées, toit et mâts.
+  // Chaque tribune n'est posée que si elle reste à distance de tout le tracé.
   {
-    const standGeo = new THREE.BoxGeometry(15, 1.1, 7);
-    const standMat = mat(theme === "desert" ? "#8b5b3e" : theme === "snow" ? "#526575" : "#59656b");
-    const stands = new THREE.InstancedMesh(standGeo, standMat, Math.ceil(N / 24) * 2);
-    const crowdGeo = new THREE.SphereGeometry(0.52, 7, 6);
-    const crowdMats = ["#e64b45","#f2c84b","#3b8fbd","#f1eee5","#37a878","#8b63bd"].map(c => mat(c));
-    const crowd = crowdMats.map(m => new THREE.InstancedMesh(crowdGeo, m, Math.ceil(N / 24) * 2 * 18));
+    const STAND_OFF = 22, STAND_LEN = 16, ROWS = 4, SEATS = 12;
+    const baseMat = mat(theme === "desert" ? "#8b5b3e" : theme === "snow" ? "#526575" : "#59656b");
+    const roofMat = mat("#f4f2e9");
+    const postMat = mat("#2f3a41");
+    const flagMat = mat("#f2c84b");
+    const shirtCols = ["#e64b45", "#f2c84b", "#3b8fbd", "#f1eee5", "#37a878", "#8b63bd", "#f08a3e"];
+    const placements = [];
+    for (let i = 10; i < N; i += 30) for (const side of [-1, 1]) {
+      const x = TP[i].x + NX[i] * side * STAND_OFF, z = TP[i].z + NZ[i] * side * STAND_OFF;
+      // le tribune fait 16 de long : on vérifie son centre et ses deux extrémités
+      const ex = TX[i] * 8, ez = TZ[i] * 8;
+      if (clearOf(x, z, KERB + 9) && clearOf(x + ex, z + ez, KERB + 3) && clearOf(x - ex, z - ez, KERB + 3)) placements.push({ i, side });
+    }
+    const S = placements.length;
+    const stepInst = new THREE.InstancedMesh(new THREE.BoxGeometry(STAND_LEN, 0.9, 1.7), baseMat, Math.max(1, S * ROWS));
+    const postInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.22, 7, 6), postMat, Math.max(1, S * 2));
+    const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(STAND_LEN + 1.5, 0.35, 8.5), roofMat, Math.max(1, S));
+    const flagInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 1.5, 1.6), flagMat, Math.max(1, S));
+    const headInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.42, 7, 6), mat("#ffffff"), Math.max(1, S * ROWS * SEATS));
     const dummy = new THREE.Object3D();
-    let standCount = 0;
-    const crowdCounts = crowd.map(() => 0);
-    for (let i = 8; i < N; i += 24) {
-      for (const side of [-1, 1]) {
-        const centerX = TP[i].x + NX[i] * side * 27;
-        const centerZ = TP[i].z + NZ[i] * side * 27;
-        dummy.position.set(centerX, 1.05, centerZ);
-        dummy.rotation.set(0, TH[i] + Math.PI / 2, 0);
-        dummy.updateMatrix();
-        stands.setMatrixAt(standCount++, dummy.matrix);
-        // Trois rangées de spectateurs, derrière la barrière et hors de la zone de roulage.
-        for (let row = 0; row < 3; row++) {
-          for (let seat = 0; seat < 6; seat++) {
-            const lateral = (seat - 2.5) * 1.65;
-            const depth = 22 + row * 2.15;
-            const x = TP[i].x + NX[i] * side * depth + TX[i] * lateral;
-            const z = TP[i].z + NZ[i] * side * depth + TZ[i] * lateral;
-            const colorIndex = Math.floor(R() * crowd.length);
-            const inst = crowd[colorIndex];
-            dummy.position.set(x, 2.0 + row * 0.48, z);
-            dummy.scale.set(0.78, 1.0, 0.72);
-            dummy.rotation.set(0, TH[i], 0);
-            dummy.updateMatrix();
-            inst.setMatrixAt(crowdCounts[colorIndex]++, dummy.matrix);
-          }
+    let sc = 0, pc = 0, hc = 0;
+    placements.forEach((p, k) => {
+      const i = p.i, nx = NX[i] * p.side, nz = NZ[i] * p.side;
+      const th = TH[i] + Math.PI / 2;
+      for (let r = 0; r < ROWS; r++) {
+        const o = STAND_OFF + (r - 1.5) * 1.6;
+        dummy.position.set(TP[i].x + nx * o, (r + 0.5) * 0.9, TP[i].z + nz * o);
+        dummy.rotation.set(0, th, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+        stepInst.setMatrixAt(sc++, dummy.matrix);
+        for (let s2 = 0; s2 < SEATS; s2++) {
+          const lat = (s2 - (SEATS - 1) / 2) * 1.25;
+          dummy.position.set(TP[i].x + nx * (o + 0.2) + TX[i] * lat, (r + 1) * 0.9 + 0.5, TP[i].z + nz * (o + 0.2) + TZ[i] * lat);
+          dummy.rotation.set(0, 0, 0); dummy.updateMatrix();
+          headInst.setMatrixAt(hc, dummy.matrix);
+          headInst.setColorAt(hc, new THREE.Color(shirtCols[(k * 7 + r * 3 + s2) % shirtCols.length]));
+          hc++;
         }
       }
-    }
-    stands.count = standCount;
-    stands.instanceMatrix.needsUpdate = true;
-    scene.add(stands);
-    crowd.forEach((inst, i) => { inst.count = crowdCounts[i]; inst.instanceMatrix.needsUpdate = true; scene.add(inst); });
-    // Barrières continues entre la piste et les tribunes : marge visuelle hors chaussée.
-    const railGeo = new THREE.BoxGeometry(2.4, 0.8, 0.28);
-    const railMat = mat("#d9e0e3", { metalness: 0.25, roughness: 0.7 });
-    const rails = new THREE.InstancedMesh(railGeo, railMat, Math.ceil(N / 10) * 2);
-    let railCount = 0;
-    for (let i = 0; i < N; i += 10) {
-      for (const side of [-1, 1]) {
-        dummy.position.set(TP[i].x + NX[i] * side * 15.5, 0.75, TP[i].z + NZ[i] * side * 15.5);
-        dummy.rotation.set(0, TH[i], 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
-        rails.setMatrixAt(railCount++, dummy.matrix);
+      for (const lat of [-(STAND_LEN / 2 - 0.6), STAND_LEN / 2 - 0.6]) {
+        dummy.position.set(TP[i].x + nx * (STAND_OFF + 1.6) + TX[i] * lat, 3.4, TP[i].z + nz * (STAND_OFF + 1.6) + TZ[i] * lat);
+        dummy.rotation.set(0, 0, 0); dummy.updateMatrix();
+        postInst.setMatrixAt(pc++ , dummy.matrix);
       }
+      dummy.position.set(TP[i].x + nx * (STAND_OFF + 0.6), 6.9, TP[i].z + nz * (STAND_OFF + 0.6));
+      dummy.rotation.set(0, th, 0); dummy.updateMatrix();
+      roofInst.setMatrixAt(k, dummy.matrix);
+      dummy.position.set(TP[i].x + nx * (STAND_OFF + 1.6) + TX[i] * (STAND_LEN / 2 - 0.6), 7.6, TP[i].z + nz * (STAND_OFF + 1.6) + TZ[i] * (STAND_LEN / 2 - 0.6));
+      dummy.rotation.set(0, th, 0); dummy.updateMatrix();
+      flagInst.setMatrixAt(k, dummy.matrix);
+    });
+    stepInst.count = sc; postInst.count = pc; roofInst.count = S; flagInst.count = S; headInst.count = hc;
+    for (const inst of [stepInst, postInst, roofInst, flagInst, headInst]) { inst.instanceMatrix.needsUpdate = true; scene.add(inst); }
+    if (headInst.instanceColor) headInst.instanceColor.needsUpdate = true;
+    // Barrières continues entre la piste et les tribunes, seulement là où elles restent dégagées.
+    const railInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 0.8, 0.28), mat("#d9e0e3", { metalness: 0.25, roughness: 0.7 }), Math.ceil(N / 10) * 2);
+    let railCount = 0;
+    for (let i = 0; i < N; i += 10) for (const side of [-1, 1]) {
+      const x = TP[i].x + NX[i] * side * 15.5, z = TP[i].z + NZ[i] * side * 15.5;
+      if (!clearOf(x, z, KERB + 3)) continue;
+      dummy.position.set(x, 0.75, z); dummy.rotation.set(0, TH[i], 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+      railInst.setMatrixAt(railCount++, dummy.matrix);
     }
-    rails.count = railCount; rails.instanceMatrix.needsUpdate = true; scene.add(rails);
+    railInst.count = railCount; railInst.instanceMatrix.needsUpdate = true; scene.add(railInst);
   }
   // Soleil : disque plat, sans brouillard
   sunMesh = new THREE.Mesh(new THREE.CircleGeometry(38, 24), new THREE.MeshBasicMaterial({ color: C.sun, fog: false }));
