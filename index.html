@@ -589,7 +589,7 @@ function buildScene() {
     const postInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.22, 7, 6), postMat, Math.max(1, S * 2));
     const roofInst = new THREE.InstancedMesh(new THREE.BoxGeometry(STAND_LEN + 1.5, 0.35, 8.5), roofMat, Math.max(1, S));
     const flagInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 1.5, 1.6), flagMat, Math.max(1, S));
-    const headInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.42, 7, 6), mat("#ffffff"), Math.max(1, S * ROWS * SEATS));
+    const headInst = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.42, 0), mat("#ffffff"), Math.max(1, S * ROWS * SEATS));
     const dummy = new THREE.Object3D();
     let sc = 0, pc = 0, hc = 0;
     placements.forEach((p, k) => {
@@ -659,13 +659,12 @@ function buildScene() {
 
   scene.traverse((o) => {
     if (!(o.isMesh || o.isInstancedMesh)) return;
-    if (o.geometry.type === "PlaneGeometry" || o.geometry.type === "CircleGeometry" || o.material.vertexColors) { o.receiveShadow = true; return; }
-    o.castShadow = true; o.receiveShadow = true;
+    o.receiveShadow = true; // le décor ne projette pas d'ombre : seuls les karts en projettent (coût GPU)
   });
   initDust();
   camera = new THREE.PerspectiveCamera(68, 1, 0.5, 900);
-  if (!renderer) { renderer = new THREE.WebGLRenderer({ canvas: $("#view"), antialias: true }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if (!renderer) { renderer = new THREE.WebGLRenderer({ canvas: $("#view"), antialias: true }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; }
   if (!envTexture) envTexture = makeEnvironment(renderer);
   scene.environment = envTexture;
@@ -679,11 +678,8 @@ function makeEnvironment(r) {
   return tex;
 }
 function setupComposer() {
-  if (composer) composer.dispose();
-  composer = new THREE.EffectComposer(renderer);
-  composer.addPass(new THREE.RenderPass(scene, camera));
-  composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), 0.14, 0.4, 0.94));
-  composer.addPass(new THREE.OutputPass());
+  // Bloom désactivé : chaque passe plein écran coûte cher sur téléphone. Rendu direct.
+  if (composer) { composer.dispose(); composer = null; }
 }
 function resize() {
   if (!renderer) return;
@@ -781,6 +777,10 @@ function loadCarTemplate() {
 }
 function prepareCarTemplate(model) {
   const wrap = new THREE.Group(); wrap.add(model);
+  // habitacle, moteur et essieux ne sont pas visibles depuis la caméra : on les retire pour économiser les triangles
+  const drop = [];
+  model.traverse((o) => { if (/^(Interior|Engine$|Axles$)/.test(o.name)) drop.push(o); });
+  drop.forEach((o) => o.parent && o.parent.remove(o));
   const wheelNodes = [];
   model.traverse((o) => { if (/^Wheel(Front|Rear)[LR]$/.test(o.name)) wheelNodes.push(o); });
   wrap.updateMatrixWorld(true);
@@ -818,6 +818,7 @@ function buildKart(ch, pseudo) {
   car.traverse((o) => {
     if (!o.isMesh || Array.isArray(o.material)) return;
     const m = o.material.clone();
+    if (m.transmission > 0) { m.transmission = 0; m.transparent = true; m.opacity = 0.42; m.depthWrite = false; } // verre : sans passe de transmission (coûteuse)
     if (/Paint 1/.test(m.name)) { m.color.set(ch.col); m.map = null; } // carrosserie : couleur du pilote (sans texture de peinture)
     o.material = m;
   });
