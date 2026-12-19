@@ -87,18 +87,18 @@ button,input{font:inherit}
 .tab{appearance:none;border:0;background:var(--paper);color:var(--ink);padding:10px 18px;font-weight:800;font-size:16px;cursor:pointer}
 .tab+.tab{border-left:3px solid var(--ink)}
 .tab.on{background:var(--ink);color:var(--paper)}
-#itemBtn{left:50%;right:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:60px;height:60px;box-shadow:3px 3px 0 var(--ink);flex-direction:column;gap:3px;padding:4px}
-#itemBtn svg{width:30px;height:30px}
-#itemBtn span{font-size:9px;line-height:1.05;text-align:center}
+#itemBtn{left:50%;right:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:46px;height:46px;min-width:46px;box-shadow:0 5px 18px #0006;border:2px solid #fff9;border-radius:14px;background:rgba(20,24,38,.78);color:#fff;flex-direction:column;gap:2px;padding:3px;backdrop-filter:blur(8px)}
+#itemBtn svg{width:24px;height:24px}
+#itemBtn span{font-size:7px;line-height:1;text-align:center;color:#fff}
 #itemBtn.empty span{opacity:.75}
 #steer{position:absolute;inset:0;pointer-events:none}
-#steer .side{position:absolute;top:0;bottom:0;width:30%;background:none;border:0;padding:0;display:flex;align-items:center;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
+#steer .side{position:absolute;top:0;bottom:0;width:25%;background:linear-gradient(90deg,rgba(8,12,24,.24),transparent);border:0;padding:0;display:flex;align-items:center;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
 #steer .left{left:0;justify-content:flex-start;padding-left:max(8px,env(safe-area-inset-left))}
-#steer .right{right:0;justify-content:flex-end;padding-right:max(8px,env(safe-area-inset-right))}
-#steer svg{width:84px;height:84px;transition:transform .08s}
+#steer .right{right:0;justify-content:flex-end;padding-right:max(8px,env(safe-area-inset-right));background:linear-gradient(270deg,rgba(8,12,24,.24),transparent)}
+#steer svg{width:clamp(72px,13vw,112px);height:clamp(72px,13vw,112px);filter:drop-shadow(0 5px 12px #0008);transition:transform .08s}
 #steer .side:active svg{transform:scale(.9)}
-@media (orientation:landscape){ #steer .side{width:20%} #steer svg{width:68px;height:68px} }
-@media (hover:hover) and (pointer:fine){ #steer{display:none} }
+@media (orientation:landscape){ #steer .side{width:17%} #steer svg{width:clamp(64px,11vh,92px);height:clamp(64px,11vh,92px)} #pos b{font-size:58px} #lap{top:78px;font-size:12px} #timer{font-size:17px} #itemBtn{bottom:max(10px,env(safe-area-inset-bottom))} }
+@media (hover:hover) and (pointer:fine){ #steer{display:none} }\n@media (orientation:landscape) and (max-height:520px){ #pos{top:8px} #pos b{font-size:48px} #pos span{font-size:13px} #lap{top:62px;left:10px;padding:4px 7px} #timer{top:8px;right:10px;padding:4px 8px} #itemBtn{width:42px;height:42px;min-width:42px} }\n@media (orientation:portrait) and (pointer:coarse){ #msg{top:22%} }
 #res .box{max-height:88vh;overflow:auto}
 </style>
 </head>
@@ -135,7 +135,7 @@ button,input{font:inherit}
       </div>
     </div>
     <div id="panelSolo" class="hidden">
-      <p class="note">Une course contre le chrono, sur le même circuit, sans partenaire.</p>
+      <p class="note">Entraîne-toi librement contre le chrono : accélération automatique sur mobile, commandes tactiles à gauche et à droite.</p>
       <div class="row"><button class="btn hot" id="soloBtn">Lancer la course solo</button></div>
     </div>
     <div class="pill" id="pillMe" style="align-self:flex-start"><i class="on"></i><span id="pillMeTxt">pilote : Mira</span></div>
@@ -423,7 +423,7 @@ let partnerFin = null, myFin = null;
 let solo = false, readyMe = false, readyPartner = false;
 let last = performance.now(), lastSend = 0;
 const input = { up: false, down: false, left: false, right: false, use: false };
-let touchMode = false;
+let touchMode = false;\nconst touchDevice = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
 let otherSeen = 0;
 let msgT = 0;
 
@@ -633,7 +633,7 @@ function onData(m) {
       partnerCh = m.ch; setPartner(true);
       $("#pillPaTxt").textContent = "partenaire : " + CHARS[partnerCh].name;
       break;
-    case "start": beginCountdown(); break;
+    case "start": beginCountdown(m.startAt || (Date.now() + 5000)); break;
     case "reset": doReset(); break;
     case "ready": readyPartner = true; tryStart(); break;
     case "st":
@@ -754,7 +754,7 @@ function announceReady() {
 }
 function tryStart() {
   if (phase !== "lobby" || !readyMe) return;
-  if (solo) { beginCountdown(); return; }
+  if (solo) { beginCountdown(Date.now() + 5000); return; }
   if (!isHost || !readyPartner || !conns.some((c) => c.open)) return;
   send({ t: "start" });
   beginCountdown();
@@ -828,7 +828,7 @@ function step(now) {
   last = now;
   if (!me) return;
   if (phase === "race" || phase === "count") {
-    stepKart(me, dt, { up: input.up || touchMode, down: input.down, left: input.left, right: input.right }, phase === "race");
+    stepKart(me, dt, { up: input.up || (touchDevice && phase === "race"), down: input.down, left: input.left, right: input.right }, phase === "race");
     if (phase === "race") {
       updateItems(dt);
       hitTests(dt);
