@@ -177,6 +177,26 @@ button,input{font:inherit}
 #panelMulti,#panelSolo{padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.035);animation:menuReveal .25s ease both}
 @media(max-width:560px){.title{align-items:flex-start;flex-direction:column;gap:12px}.title p{max-width:38ch}.chars{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:8px}.badge{aspect-ratio:1/0.68}.stat{font-size:8px}.tabs{width:100%}.tab{flex:1}}
 @media(prefers-reduced-motion:reduce){#menu,.card,#panelMulti,#panelSolo{animation:none!important;transition:none!important}}
+.stage{position:relative;border-radius:24px;overflow:hidden;margin:6px 0 16px;border:1px solid rgba(255,255,255,.12);
+  background:radial-gradient(90% 80% at 50% 105%,color-mix(in srgb,var(--pilot,#ff5c8a) 38%,transparent),transparent 70%),linear-gradient(180deg,#1d2a3a,#0d1520)}
+#pv{display:block;width:100%;height:230px}
+.st-info{position:relative;padding:16px 16px 0;display:flex;flex-direction:column;gap:4px}
+.st-role{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c9d6de;opacity:.85}
+.st-name{font-size:30px;font-weight:900;color:#fff;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.st-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;max-width:420px}
+.sb span{display:block;font-size:10px;color:#c9d6de;margin-bottom:4px}
+.sb i{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}
+.sb b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--pilot,#ff5c8a),#fff)}
+.chars{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.pick{appearance:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#f4f6f7;border-radius:18px;padding:12px 8px 10px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font:inherit;transition:transform .15s,border-color .15s,background .15s}
+.pick:active{transform:scale(.97)}
+.pick[aria-pressed="true"]{border-color:var(--pilot);background:color-mix(in srgb,var(--pilot) 18%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--pilot) 35%,transparent)}
+.pk-av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#15191e;
+  background:var(--pilot);box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),0 0 0 2px rgba(255,255,255,.12)}
+.pk-n{font-weight:800;font-size:14px}
+.pk-r{font-size:10px;color:#9fb0bb;text-align:center;line-height:1.2}
+@media(max-width:560px){.chars{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}.pick{padding:10px 4px 8px}.pk-r{display:none}#pv{height:200px}.st-name{font-size:24px}}
 </style>
 </head>
 <body>
@@ -191,6 +211,14 @@ button,input{font:inherit}
     <div class="sec">01 — TON PSEUDO</div>
     <input class="field" id="pseudoIn" maxlength="16" placeholder="TON PSEUDO" value="Pilote" aria-label="Ton pseudo" style="width:min(100%,320px);letter-spacing:.04em;text-transform:none">
     <div class="sec">02 — TON PILOTE</div>
+    <div class="stage" id="stage">
+      <canvas id="pv" aria-hidden="true"></canvas>
+      <div class="st-info">
+        <div class="st-role" id="stageRole"></div>
+        <div class="st-name" id="stageName"></div>
+        <div class="st-bars" id="stageBars"></div>
+      </div>
+    </div>
     <div class="chars" id="chars" role="group" aria-label="Pilote"></div>
 
     <div class="sec">03 — LA COURSE</div>
@@ -627,75 +655,155 @@ function resize() {
 }
 
 /* ================= Karts et objets ================= */
+const KART_INK = "#15191e";
+// Profil latéral (z = avant, y = haut) : extrudé puis arrondi pour une carrosserie courbe.
+const CAR_PROFILES = {
+  box:   { body: [["M",-2.05,0.38],["L",2.02,0.34],["Q",2.12,0.5,2.08,0.86],["L",1.25,1.22],["L",0.25,1.82],["Q",-0.3,1.96,-0.95,1.9],["L",-1.72,1.34],["Q",-2.1,1.22,-2.12,0.9],["L",-2.05,0.38]],
+           glass: [[1.2,1.2],[0.3,1.8],[-0.9,1.8],[-1.62,1.3],[-1.15,1.1],[0.7,1.13]], wsH: [1.25,1.22], wsR: [0.25,1.82] },
+  round: { body: [["M",-2.05,0.38],["L",2.02,0.34],["Q",2.14,0.5,2.1,0.82],["L",1.2,1.15],["Q",0.5,1.7,-0.2,1.78],["Q",-1.2,1.7,-1.65,1.2],["Q",-2.1,1.0,-2.12,0.8],["L",-2.05,0.38]],
+           glass: [[1.1,1.18],[0.4,1.66],[-0.4,1.72],[-1.35,1.18],[-1.05,1.05],[0.7,1.1]], wsH: [1.2,1.15], wsR: [0.45,1.7] },
+  wedge: { body: [["M",-2.05,0.38],["L",2.2,0.36],["Q",2.25,0.5,2.0,0.7],["L",1.0,1.0],["L",0.4,1.42],["Q",-0.2,1.5,-0.9,1.42],["L",-1.6,1.02],["Q",-2.1,0.9,-2.12,0.75],["L",-2.05,0.38]],
+           glass: [[1.0,1.02],[0.4,1.38],[-0.8,1.4],[-1.45,1.0],[-1.0,0.92],[0.6,0.95]], wsH: [1.0,1.0], wsR: [0.4,1.42] }
+};
+function carPathShape(cmds) {
+  const sh = new THREE.Shape();
+  for (const c of cmds) {
+    if (c[0] === "M") sh.moveTo(-c[1], c[2]);
+    else if (c[0] === "L") sh.lineTo(-c[1], c[2]);
+    else sh.quadraticCurveTo(-c[1], c[2], -c[3], c[4]);
+  }
+  return sh;
+}
+function polyShape(pts) {
+  const sh = new THREE.Shape();
+  pts.forEach((q, k) => (k ? sh.lineTo(-q[0], q[1]) : sh.moveTo(-q[0], q[1])));
+  return sh;
+}
 function buildKart(ch, pseudo) {
   const g = new THREE.Group();
-  const col = new THREE.Color(ch.col);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.8, 3.2), mat(col));
-  body.position.y = 0.75; g.add(body);
-  if (ch.shape === "box") {
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.9, 1.5), mat(C.paper));
-    cab.position.set(0, 1.5, -0.2); g.add(cab);
-  } else if (ch.shape === "wedge") {
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.8, 4), mat(col));
-    nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.05, 2.4); g.add(nose);
-  } else {
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.15, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(col));
-    dome.position.set(0, 1.15, 0); g.add(dome);
+  const P = CAR_PROFILES[ch.shape] || CAR_PROFILES.box;
+  const paint = new THREE.MeshStandardMaterial({ color: ch.col, metalness: 0.35, roughness: 0.28 });
+  const dark = new THREE.MeshStandardMaterial({ color: KART_INK, metalness: 0.5, roughness: 0.45 });
+  const chrome = new THREE.MeshStandardMaterial({ color: "#d4dce2", metalness: 0.95, roughness: 0.16 });
+  const glassM = new THREE.MeshStandardMaterial({ color: "#1b2a36", metalness: 0.3, roughness: 0.05, transparent: true, opacity: 0.92 });
+  const headM = new THREE.MeshStandardMaterial({ color: "#fff6d6", emissive: "#fff1c0", emissiveIntensity: 0.9 });
+  const tailM = new THREE.MeshStandardMaterial({ color: "#c0242c", emissive: "#7a0c12", emissiveIntensity: 0.8 });
+  const white = new THREE.MeshStandardMaterial({ color: "#f4f2e9", roughness: 0.4 });
+
+  // Carrosserie : profil extrudé avec biseau, centré sur l'axe.
+  const D = 1.7;
+  const bodyGeo = new THREE.ExtrudeGeometry(carPathShape(P.body), { depth: D, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 4, curveSegments: 10 });
+  bodyGeo.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.PI / 2));
+  bodyGeo.translate(-D / 2, 0, 0);
+  g.add(new THREE.Mesh(bodyGeo, paint));
+
+  // Vitres latérales et pare-brise
+  const winGeo = new THREE.ExtrudeGeometry(polyShape(P.glass), { depth: 0.03, bevelEnabled: false });
+  winGeo.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.PI / 2));
+  const winR = new THREE.Mesh(winGeo, glassM); winR.position.x = 0.955; g.add(winR);
+  const winL = new THREE.Mesh(winGeo, glassM); winL.position.x = -0.985; g.add(winL);
+  const [hz, hy] = P.wsH, [rz, ry] = P.wsR;
+  const wsLen = Math.hypot(rz - hz, ry - hy);
+  const ws = new THREE.Mesh(new THREE.BoxGeometry(1.42, wsLen * 0.95, 0.06), glassM);
+  ws.position.set(0, (hy + ry) / 2, (hz + rz) / 2);
+  ws.rotation.x = Math.atan2(rz - hz, ry - hy); g.add(ws);
+
+  // Phares, feux arrière, calandre, pare-chocs, diffuseur
+  for (const x of [-0.6, 0.6]) {
+    const pod = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), headM);
+    pod.scale.set(0.32, 0.17, 0.12); pod.position.set(x, 0.9, 2.02); g.add(pod);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.06), tailM);
+    tail.position.set(x * 1.1, 1.0, -2.1); g.add(tail);
+    const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.3, 10), chrome);
+    exhaust.rotation.x = Math.PI / 2; exhaust.position.set(x * 0.45, 0.46, -2.16); g.add(exhaust);
   }
-  const wheelGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.4, 8);
-  const wheelMat = mat(C.ink);
+  const grille = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.26, 0.05), dark);
+  grille.position.set(0, 0.7, 2.08); g.add(grille);
+  const bumperF = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.2, 0.22), dark);
+  bumperF.position.set(0, 0.42, 2.0); g.add(bumperF);
+  const diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.2, 0.2), dark);
+  diffuser.position.set(0, 0.34, -2.0); g.add(diffuser);
+  const drl = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.04, 0.04), headM);
+  drl.position.set(0, 1.0, 2.04); g.add(drl);
+  // Bas de caisse et rétroviseurs
+  for (const x of [-1.0, 1.0]) {
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 3.0), dark);
+    skirt.position.set(x, 0.36, 0); g.add(skirt);
+    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.18), paint);
+    mirror.position.set(x * 1.06, 1.2, 0.7); g.add(mirror);
+  }
+  // Bande latérale et décalque au numéro du pilote
+  for (const x of [-0.98, 0.98]) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.07, 3.6), white);
+    stripe.position.set(x, 0.72, 0); g.add(stripe);
+  }
+  const dc = document.createElement("canvas"); dc.width = dc.height = 128;
+  const dx = dc.getContext("2d");
+  dx.fillStyle = "#f4f2e9"; dx.beginPath(); dx.arc(64, 64, 60, 0, Math.PI * 2); dx.fill();
+  dx.fillStyle = KART_INK; dx.beginPath(); dx.arc(64, 64, 48, 0, Math.PI * 2); dx.fill();
+  dx.fillStyle = ch.col; dx.font = "bold 66px Arial"; dx.textAlign = "center"; dx.textBaseline = "middle"; dx.fillText(ch.init, 64, 70);
+  const decalMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(dc), transparent: true });
+  const decalR = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.72), decalMat);
+  decalR.rotation.y = Math.PI / 2; decalR.position.set(1.0, 0.98, -0.1); g.add(decalR);
+  const decalL = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.72), decalMat);
+  decalL.rotation.y = -Math.PI / 2; decalL.position.set(-1.0, 0.98, -0.1); g.add(decalL);
+
+  // Aileron arrière
+  const wingBar = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 0.3), dark);
+  wingBar.position.set(0, 1.42, -1.92); g.add(wingBar);
+  for (const x of [-0.6, 0.6]) {
+    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.3, 0.07), dark);
+    strut.position.set(x, 1.25, -1.9); g.add(strut);
+  }
+
+  // Accessoires par personnage
+  if (ch.acc === "antenna") {
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 6), dark);
+    ant.position.set(0.55, 2.2, -0.5); g.add(ant);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshStandardMaterial({ color: ch.col, emissive: ch.col, emissiveIntensity: 0.6 }));
+    ball.position.set(0.55, 2.68, -0.5); g.add(ball);
+  } else if (ch.acc === "cone") {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.7, 12), paint);
+    cone.rotation.x = Math.PI / 2; cone.position.set(0, 0.62, 2.45); g.add(cone);
+  } else if (ch.acc === "hood") {
+    const scoop = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.5), dark);
+    scoop.position.set(0, 1.22, 0.7); g.add(scoop);
+  } else if (ch.acc === "cap") {
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.2, 0.4), white);
+    sign.position.set(0, 1.98, -0.2); g.add(sign);
+  }
+
+  // Roues : pivots qui tournent, pneu, jante chromée et moyeu de couleur
+  const tyreGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.36, 14);
+  const rimGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.38, 10);
+  const hubGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.42, 8);
+  const hubM = new THREE.MeshStandardMaterial({ color: ch.col, metalness: 0.4, roughness: 0.3 });
   const wheels = [];
-  for (const [x, z] of [[1.2, 1.1], [-1.2, 1.1], [1.2, -1.1], [-1.2, -1.1]]) {
-    const pivot = new THREE.Group(); pivot.position.set(x, 0.46, z);
-    const w = new THREE.Mesh(wheelGeo, wheelMat); w.rotation.z = Math.PI / 2; pivot.add(w);
+  for (const [x, z] of [[1.02, 1.25], [-1.02, 1.25], [1.02, -1.25], [-1.02, -1.25]]) {
+    const pivot = new THREE.Group(); pivot.position.set(x, 0.42, z);
+    const tyre = new THREE.Mesh(tyreGeo, dark); tyre.rotation.z = Math.PI / 2; pivot.add(tyre);
+    const rim = new THREE.Mesh(rimGeo, chrome); rim.rotation.z = Math.PI / 2; pivot.add(rim);
+    const hub = new THREE.Mesh(hubGeo, hubM); hub.rotation.z = Math.PI / 2; pivot.add(hub);
     wheels.push(pivot); g.add(pivot);
   }
   g.userData.wheels = wheels;
-  // Habitacle bas, pare-brise teinté et détails de carrosserie.
-  const glass = new THREE.MeshPhysicalMaterial({ color: "#8eb8c9", metalness: 0.28, roughness: 0.18, transparent: true, opacity: 0.82 });
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.72, 1.55), mat("#202d38", { metalness: 0.65, roughness: 0.3 }));
-  cabin.position.set(0, 1.42, -0.18); g.add(cabin);
-  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.56, 0.08), glass);
-  windshield.position.set(0, 1.48, 0.61); windshield.rotation.x = -0.18; g.add(windshield);
-  const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.5, 0.07), glass);
-  rearGlass.position.set(0, 1.48, -0.96); rearGlass.rotation.x = 0.18; g.add(rearGlass);
-  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.18, 1.0), mat(col, { metalness: 0.62, roughness: 0.25 }));
-  hood.position.set(0, 1.12, 1.0); g.add(hood);
-  const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.22, 0.22), mat("#151b21", { metalness: 0.7, roughness: 0.28 }));
-  bumper.position.set(0, 0.48, 1.68); g.add(bumper);
-  const grille = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.18, 0.04), mat("#0d1116"));
-  grille.position.set(0, 0.78, 1.63); g.add(grille);
-  const lampMat = new THREE.MeshStandardMaterial({ color: "#fff2c4", emissive: "#c7a86c", emissiveIntensity: 0.45 });
-  for (const x of [-0.72, 0.72]) {
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.08), lampMat);
-    lamp.position.set(x, 0.98, 1.61); g.add(lamp);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.08), mat("#a52c2c", { emissive: "#541010" }));
-    tail.position.set(x, 0.86, -1.62); g.add(tail);
-  }
-  const spoilerBar = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.12, 0.32), mat("#171c22", { metalness: 0.65, roughness: 0.28 }));
-  spoilerBar.position.set(0, 1.62, -1.48); g.add(spoilerBar);
-  for (const x of [-0.62, 0.62]) {
-    const support = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.38, 0.1), mat("#171c22"));
-    support.position.set(x, 1.43, -1.48); g.add(support);
-  }
-  const rimGeo = new THREE.CylinderGeometry(0.23, 0.23, 0.42, 12);
-  const rimMat = new THREE.MeshStandardMaterial({ color: "#aeb8bf", metalness: 0.9, roughness: 0.22 });
-  for (const pivot of wheels) {
-    const rim = new THREE.Mesh(rimGeo, rimMat); rim.rotation.z = Math.PI / 2; pivot.add(rim);
-  }
+
+  // Pseudo au-dessus de la voiture
   const tagCanvas = document.createElement("canvas"); tagCanvas.width = 512; tagCanvas.height = 128;
   const tagCtx = tagCanvas.getContext("2d");
   tagCtx.fillStyle = "rgba(10,16,22,.82)"; tagCtx.beginPath(); tagCtx.roundRect(12, 12, 488, 104, 24); tagCtx.fill();
   tagCtx.strokeStyle = "#f4f5f2"; tagCtx.lineWidth = 5; tagCtx.stroke();
-  tagCtx.fillStyle = "#ffffff"; tagCtx.font = "bold 48px Arial"; tagCtx.textAlign = "center"; tagCtx.textBaseline = "middle"; tagCtx.fillText(String(pseudo || "Pilote").slice(0,16), 256, 65);
-  const tagTex = new THREE.CanvasTexture(tagCanvas);
-  const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tagTex, transparent: true, depthTest: false }));
-  tag.position.set(0, 4.2, 0); tag.scale.set(6.2, 1.55, 1); tag.renderOrder = 20; g.add(tag);
+  tagCtx.fillStyle = "#ffffff"; tagCtx.font = "bold 48px Arial"; tagCtx.textAlign = "center"; tagCtx.textBaseline = "middle";
+  tagCtx.fillText(String(pseudo || "").slice(0, 16), 256, 66);
+  const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(tagCanvas), transparent: true, depthTest: false }));
+  tag.position.set(0, 3.1, 0); tag.scale.set(6.2, 1.55, 1); tag.renderOrder = 20; g.add(tag); g.userData.tag = tag;
+
   // Effets : bouclier et flamme de boost
   const bubble = new THREE.Mesh(new THREE.SphereGeometry(2.6, 12, 8), new THREE.MeshBasicMaterial({ color: "#7fe7ff", transparent: true, opacity: 0.22, depthWrite: false }));
   bubble.position.y = 1.4; bubble.visible = false; g.add(bubble); g.userData.bubble = bubble;
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.6, 6), new THREE.MeshBasicMaterial({ color: C.yellow || "#ffd23f" }));
-  flame.rotation.x = -Math.PI / 2; flame.position.set(0, 0.9, -2.2); flame.visible = false; g.add(flame); g.userData.flame = flame;
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.6, 6), new THREE.MeshBasicMaterial({ color: "#ffd23f" }));
+  flame.rotation.x = -Math.PI / 2; flame.position.set(0, 0.6, -2.7); flame.visible = false; g.add(flame); g.userData.flame = flame;
+
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return g;
 }
@@ -1037,26 +1145,73 @@ function setPartner(on) {
 }
 
 /* ================= Menu, création et rejoindre ================= */
+let pvReady = false, pvRenderer = null, pvScene = null, pvCam = null, pvKart = null, pvIdx = -1;
+function initPreview() {
+  if (pvReady) return true;
+  const cv = $("#pv");
+  if (!window.THREE || !cv) return false;
+  pvRenderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  pvRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  pvRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+  pvScene = new THREE.Scene();
+  pvScene.add(new THREE.HemisphereLight(0xe5f2ff, 0x3a4a40, 1.5));
+  const key = new THREE.DirectionalLight(0xfff4df, 2.2); key.position.set(-4, 8, 5); pvScene.add(key);
+  const rim = new THREE.DirectionalLight(0x9fd8ff, 1.2); rim.position.set(5, 3, -6); pvScene.add(rim);
+  pvCam = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
+  pvReady = true;
+  requestAnimationFrame(pvLoop);
+  return true;
+}
+function setPreviewCar(i) {
+  if (pvIdx === i) return;
+  pvIdx = i;
+  if (pvKart) pvScene.remove(pvKart);
+  pvKart = buildKart(CHARS[i], "");
+  pvScene.add(pvKart);
+}
+function pvLoop(t) {
+  requestAnimationFrame(pvLoop);
+  const cv = $("#pv");
+  if (!pvReady || !cv || cv.offsetParent === null) return;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * pvRenderer.getPixelRatio()) || cv.height !== Math.round(h * pvRenderer.getPixelRatio())) pvRenderer.setSize(w, h, false);
+  pvCam.aspect = w / h; pvCam.updateProjectionMatrix();
+  const a = (t / 1000) * 0.45;
+  pvCam.position.set(Math.sin(a) * 7.0 - 0.4, 1.9, Math.cos(a) * 7.0);
+  pvCam.lookAt(-0.3, 0.45, 0);
+  if (pvKart) for (const wh of pvKart.userData.wheels) wh.rotation.x = t / 400;
+  pvRenderer.render(pvScene, pvCam);
+}
+function showPilot(i) {
+  const c = CHARS[i];
+  $("#stageName").textContent = c.name;
+  $("#stageRole").textContent = c.role;
+  $("#stage").style.setProperty("--pilot", c.col);
+  $("#stageBars").innerHTML = STAT_LABELS.map((lab, k) => `<div class="sb"><span>${lab}</span><i><b style="width:${c.st[k] * 20}%"></b></i></div>`).join("");
+  if (!initPreview()) { setTimeout(() => showPilot(i), 300); return; }
+  setPreviewCar(i);
+}
 function buildChars() {
   const host = $("#chars");
   host.innerHTML = "";
   CHARS.forEach((c, i) => {
     const b = document.createElement("button");
-    b.className = "card";
+    b.className = "pick";
+    b.style.setProperty("--pilot", c.col);
     b.setAttribute("aria-pressed", String(i === myCh));
-    const segs = (n) => `<span class="seg">${[0, 1, 2, 3, 4].map((j) => `<b class="${j < n ? "on" : ""}"></b>`).join("")}</span>`;
-    b.innerHTML = `<div class="badge" style="--pilot:${c.col}"><span>${c.init}</span></div>
-      <div class="cname">${c.name}</div><div class="crole">${c.role}</div>
-      ${STAT_LABELS.map((lab, k) => `<div class="stat"><span>${lab}</span>${segs(c.st[k])}</div>`).join("")}`;
+    b.innerHTML = `<span class="pk-av">${c.init}</span><span class="pk-n">${c.name}</span><span class="pk-r">${c.role}</span>`;
     b.onclick = () => {
       myCh = i;
-      host.querySelectorAll(".card").forEach((x, j) => x.setAttribute("aria-pressed", String(j === i)));
+      host.querySelectorAll(".pick").forEach((x, j) => x.setAttribute("aria-pressed", String(j === i)));
       $("#pillMeTxt").textContent = "pilote : " + c.name;
+      showPilot(i);
       send({ t: "hello", ch: myCh });
     };
     host.appendChild(b);
   });
   $("#pillMeTxt").textContent = "pilote : " + CHARS[myCh].name;
+  showPilot(myCh);
 }
 function hostRoom() {
   startMusic();
