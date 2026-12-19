@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1626">
+<title>Corniche Cup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d1626; --paper:#f6ead6; --orange:#ff6b3d; --teal:#1f8a85;
+  --pink:#ff5c8a; --yellow:#ffd23f; --navy:#2b2d6e;
+  --display:"Bricolage Grotesque",Impact,sans-serif; --mono:"DM Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--ink);font-family:var(--display);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit}
+.hidden{display:none!important}
+
+/* ===== Menu : affiche en risographie ===== */
+#menu{position:fixed;inset:0;overflow:auto;background:var(--paper);padding:max(22px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));
+  background-image:radial-gradient(rgba(29,22,38,.18) 1.1px,transparent 1.4px);background-size:9px 9px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.title{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.title h1{margin:0;font-size:clamp(54px,11vw,118px);font-weight:800;line-height:.82;letter-spacing:-.035em}
+.title h1 em{font-style:normal;color:var(--orange)}
+.title p{margin:0 0 6px;font-family:var(--mono);font-size:13px;max-width:30ch;line-height:1.5}
+.sec{font-family:var(--mono);font-size:12px;letter-spacing:.06em;border-top:3px solid var(--ink);padding-top:8px}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{appearance:none;text-align:left;background:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform .12s, box-shadow .12s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.card[aria-pressed="true"]{background:var(--yellow);transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.badge{width:100%;aspect-ratio:1/0.9;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:58px;font-weight:800;color:var(--paper);position:relative;overflow:hidden}
+.badge::after{content:"";position:absolute;inset:auto -10% -20% -10%;height:45%;background:var(--ink);transform:skewY(-8deg)}
+.badge span{position:relative;z-index:1}
+.cname{font-size:22px;font-weight:800;line-height:1}
+.crole{font-family:var(--mono);font-size:11px}
+.stat{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;gap:6px}
+.seg{display:inline-flex;gap:2px}
+.seg b{display:block;width:9px;height:9px;border:1.5px solid var(--ink)}
+.seg b.on{background:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{appearance:none;border:3px solid var(--ink);background:var(--paper);color:var(--ink);padding:14px 20px;font-weight:800;font-size:18px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.hot{background:var(--orange);color:var(--paper)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:4px 4px 0 var(--ink)}
+.field{appearance:none;border:3px solid var(--ink);background:var(--paper);padding:12px 14px;font-family:var(--mono);font-size:16px;letter-spacing:.15em;text-transform:uppercase;width:200px;outline:none}
+.field:focus{background:#fff;box-shadow:4px 4px 0 var(--teal)}
+.note{font-family:var(--mono);font-size:12px;min-height:1.4em}
+#inviteBox{border:3px solid var(--ink);background:#fff;padding:14px;display:flex;flex-direction:column;gap:10px}
+#inviteLink{font-family:var(--mono);font-size:12px;word-break:break-all}
+.pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;border:2px solid var(--ink);padding:4px 10px;background:var(--paper)}
+.pill i{width:10px;height:10px;border-radius:50%;background:#bbb;display:inline-block}
+.pill.on i{background:var(--teal)}
+
+/* ===== Course ===== */
+#race{position:fixed;inset:0;background:var(--ink)}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;pointer-events:none;color:var(--paper)}
+#pos{left:14px;top:max(12px,env(safe-area-inset-top));display:flex;align-items:flex-end;gap:6px}
+#pos b{font-size:clamp(56px,12vw,96px);font-weight:800;line-height:.8;color:var(--yellow);text-shadow:4px 4px 0 var(--ink)}
+#pos span{font-family:var(--mono);font-size:18px;padding-bottom:4px}
+#lap{left:14px;top:calc(max(12px,env(safe-area-inset-top)) + 100px);font-family:var(--mono);font-size:14px;background:var(--ink);padding:6px 10px;border:2px solid var(--paper)}
+#timer{right:14px;top:max(12px,env(safe-area-inset-top));font-family:var(--mono);font-size:22px;background:var(--ink);padding:6px 10px;border:2px solid var(--paper)}
+#mini{position:absolute;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 46px);width:120px;height:120px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+#itemBtn{pointer-events:auto;position:absolute;left:14px;bottom:max(14px,env(safe-area-inset-bottom));width:84px;height:84px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;padding:0}
+#itemBtn svg{width:52px;height:52px}
+#itemBtn.empty{opacity:.45}
+#msg{left:50%;top:18%;transform:translateX(-50%);text-align:center;font-size:clamp(22px,4vw,36px);font-weight:800;color:var(--paper);text-shadow:3px 3px 0 var(--ink);white-space:nowrap;opacity:0;transition:opacity .25s}
+#msg.show{opacity:1}
+#count{left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(90px,22vw,200px);font-weight:800;color:var(--yellow);text-shadow:8px 8px 0 var(--ink);line-height:1}
+#touch{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px}
+#touch button{width:76px;height:76px;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-size:26px;font-weight:800;color:var(--ink);touch-action:none;user-select:none}
+#touch button:active{background:var(--yellow)}
+@media (hover:hover) and (pointer:fine){ #touch{display:none} }
+#res{position:fixed;inset:0;background:rgba(29,22,38,.82);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+#res .box{background:var(--paper);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--orange);padding:26px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px}
+#res h2{margin:0;font-size:40px;font-weight:800;line-height:.9}
+#res table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:15px}
+#res td{padding:8px 4px;border-bottom:2px solid var(--ink)}
+#res td:last-child{text-align:right}
+.hidden-ui{display:none!important}
+</style>
+</head>
+<body>
+
+<section id="menu">
+  <div class="wrap">
+    <div class="title">
+      <h1>Corniche<br><em>Cup</em></h1>
+      <p>Une course à deux, sur le même circuit. Vous voyez la même chose, au même moment. Trois tours, des boîtes à objets, et une seule ligne d'arrivée.</p>
+    </div>
+
+    <div class="sec">01 — TON PILOTE</div>
+    <div class="chars" id="chars" role="group" aria-label="Pilote"></div>
+
+    <div class="sec">02 — LA COURSE</div>
+    <div class="row">
+      <button class="btn hot" id="createBtn">Créer une course</button>
+      <input class="field" id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Code de la course">
+      <button class="btn" id="joinBtn">Rejoindre</button>
+    </div>
+    <div id="inviteBox" class="hidden">
+      <span>Envoyez ce lien à votre partenaire :</span>
+      <code id="inviteLink"></code>
+      <div class="row">
+        <button class="btn" id="copyBtn">Copier le lien</button>
+        <span class="pill" id="pillPa"><i></i><span id="pillPaTxt">en attente de votre partenaire</span></span>
+      </div>
+    </div>
+    <div class="pill" id="pillMe" style="align-self:flex-start"><i class="on"></i><span id="pillMeTxt">pilote : Mira</span></div>
+    <div class="note" id="menuMsg" role="status"></div>
+  </div>
+</section>
+
+<section id="race" class="hidden">
+  <canvas id="view" aria-label="Vue de la course"></canvas>
+  <div class="hud" id="pos"><b id="posN">1</b><span id="posOf">/2</span></div>
+  <div class="hud" id="lap">Tour 1/3</div>
+  <div class="hud" id="timer">00:00.00</div>
+  <canvas id="mini" width="240" height="240"></canvas>
+  <button id="itemBtn" class="empty" aria-label="Utiliser l'objet">
+    <span>Aucun objet</span>
+  </button>
+  <div class="hud" id="msg" role="status" aria-live="polite"></div>
+  <div class="hud hidden" id="count"></div>
+  <button class="btn hot hidden" id="raceStart" style="position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%)">Lancer la course</button>
+  <div id="touch" aria-label="Commandes tactiles">
+    <button data-k="left" aria-label="Gauche">◀</button>
+    <button data-k="right" aria-label="Droite">▶</button>
+  </div>
+  <div id="res" class="hidden"><div class="box" id="resBox"></div></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(() => {
+"use strict";
+
+const $ = (s) => document.querySelector(s);
+
+/* ================= Pilotes : trois caractéristiques, de 1 à 5 ================= */
+const CHARS = [
+  { name: "Mira",    role: "Mécanicienne", init: "M", col: "#ff5c8a", shape: "box",   acc: "goggles", st: [3, 4, 3] },
+  { name: "Tobi",    role: "Le camion",    init: "T", col: "#2b2d6e", shape: "box",   acc: "cap",     st: [5, 1, 2] },
+  { name: "Nyx",     role: "Ombre",        init: "N", col: "#7a4fc4", shape: "round", acc: "hood",    st: [3, 3, 4] },
+  { name: "Rosa",    role: "Éclair",       init: "R", col: "#ffd23f", shape: "wedge", acc: "antenna", st: [4, 5, 1] },
+  { name: "Gaspard", role: "Bûcheron",     init: "G", col: "#1f8a85", shape: "box",   acc: "beard",   st: [2, 3, 5] },
+  { name: "Ouki",    role: "Fusée",        init: "O", col: "#ff6b3d", shape: "wedge", acc: "cone",    st: [4, 2, 3] }
+];
+const STAT_LABELS = ["Vitesse", "Accélération", "Maniabilité"];
+
+/* ================= Circuit ================= */
+const CTRL = [[60,20],[110,0],[150,-40],[160,-100],[120,-150],[60,-150],[30,-110],[-10,-90],[-60,-120],[-120,-140],[-160,-100],[-150,-40],[-110,-10],[-70,10],[-40,50],[0,70],[30,60]];
+const N = 720;
+const LAPS = 3;
+const ROAD = 8, KERB = 9.4, WALL = 14;
+const TP = [], TX = [], TZ = [], NX = [], NZ = [], TH = [];
+let TRACK_LEN = 0;
+const BOX_SPOTS = [0.10, 0.27, 0.45, 0.62, 0.79, 0.93];
+const BOX_LAT = [-3.2, 0, 3.2];
+const BOXES = [];          // {i, lat, x, z}
+const SCENE_SEED = 20260619;
+
+function buildTrack() {
+  const curve = new THREE.CatmullRomCurve3(CTRL.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, "catmullrom", 0.5);
+  const pts = curve.getSpacedPoints(N);
+  for (let i = 0; i < N; i++) TP.push({ x: pts[i].x, z: pts[i].z });
+  for (let i = 0; i < N; i++) {
+    const a = TP[(i - 1 + N) % N], b = TP[(i + 1) % N];
+    let tx = b.x - a.x, tz = b.z - a.z; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+    TX.push(tx); TZ.push(tz); NX.push(-tz); NZ.push(tx); TH.push(Math.atan2(tx, tz));
+  }
+  for (let i = 0; i < N; i++) { const j = (i + 1) % N; TRACK_LEN += Math.hypot(TP[j].x - TP[i].x, TP[j].z - TP[i].z); }
+  for (const [si, s] of BOX_SPOTS.entries()) {
+    const i = Math.floor(s * N);
+    for (const lat of BOX_LAT) BOXES.push({ i, lat, x: TP[i].x + NX[i] * lat, z: TP[i].z + NZ[i] * lat });
+  }
+}
+function nearest(x, z) {
+  let best = 0, bd = Infinity;
+  for (let i = 0; i < N; i++) {
+    const dx = x - TP[i].x, dz = z - TP[i].z;
+    const d = dx * dx + dz * dz;
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+
+/* ================= Décor : graine fixe, les deux joueurs voient la même chose ================= */
+function rng(seed) { let s = seed >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+
+/* ================= Palette affiche ================= */
+const C = {
+  sky1: "#ff8f6b", sky2: "#ffe2bf", ground: "#1f8a85", groundDark: "#17706c",
+  road: "#3a2a48", roadAlt: "#42314f", kerbA: "#ff5c8a", kerbB: "#f6ead6",
+  tree: "#14524e", treeLight: "#1f8a85", mount1: "#d9673a", mount2: "#8a3d5c", sun: "#ffd23f", paper: "#f6ead6", ink: "#1d1626"
+};
+
+/* ================= Rendu ================= */
+let renderer, scene, camera, sunMesh;
+let meKart = null, otKart = null;
+const itemMeshes = new Map();
+
+function mat(c, extra) { return new THREE.MeshLambertMaterial(Object.assign({ color: c, flatShading: true }, extra || {})); }
+
+function ribbon(getLR, colorAt, y) {
+  const pos = [], col = [];
+  for (let i = 0; i < N; i++) {
+    const j = (i + 1) % N;
+    const [l0, r0] = getLR(i), [l1, r1] = getLR(j);
+    if (l0 === r0 && l1 === r1) continue;
+    const c = new THREE.Color(colorAt(i));
+    const ax = TP[i].x + NX[i] * l0, az = TP[i].z + NZ[i] * l0;
+    const bx = TP[i].x + NX[i] * r0, bz = TP[i].z + NZ[i] * r0;
+    const cx = TP[j].x + NX[j] * l1, cz = TP[j].z + NZ[j] * l1;
+    const dx = TP[j].x + NX[j] * r1, dz = TP[j].z + NZ[j] * r1;
+    const v = [ax, y, az, cx, y, cz, bx, y, bz,  bx, y, bz, cx, y, cz, dx, y, dz];
+    pos.push(...v);
+    for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+function buildScene() {
+  scene = new THREE.Scene();
+  const sky = document.createElement("canvas"); sky.width = 4; sky.height = 256;
+  const sctx = sky.getContext("2d");
+  const sg = sctx.createLinearGradient(0, 0, 0, 256);
+  sg.addColorStop(0, C.sky1); sg.addColorStop(0.55, C.sky2); sg.addColorStop(1, C.sky2);
+  sctx.fillStyle = sg; sctx.fillRect(0, 0, 4, 256);
+  const tex = new THREE.CanvasTexture(sky); tex.colorSpace = THREE.SRGBColorSpace;
+  scene.background = tex;
+  scene.fog = new THREE.Fog(C.sky2, 160, 520);
+
+  scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2a48, 0.9));
+  const sun = new THREE.DirectionalLight(0xffe8c0, 1.1); sun.position.set(-80, 120, 60); scene.add(sun);
+
+  // Sol
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), mat(C.ground));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; scene.add(ground);
+
+  // Route, bordures, pointillés
+  const roadGeo = ribbon(() => [-ROAD, ROAD], (i) => ((Math.floor(i / 6) % 2) ? C.roadAlt : C.road), 0);
+  scene.add(new THREE.Mesh(roadGeo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  const kerbL = ribbon(() => [-KERB, -ROAD], (i) => (Math.floor(i / 3) % 2 ? C.kerbA : C.kerbB), 0.03);
+  const kerbR = ribbon(() => [ROAD, KERB], (i) => (Math.floor(i / 3) % 2 ? C.kerbA : C.kerbB), 0.03);
+  const kerbMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  scene.add(new THREE.Mesh(kerbL, kerbMat), new THREE.Mesh(kerbR, kerbMat));
+  const dash = ribbon((i) => (i % 14 < 7 ? [-0.25, 0.25] : [0, 0]), () => C.kerbB, 0.05);
+  scene.add(new THREE.Mesh(dash, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  // ligne d'arrivée : damier
+  const lineG = ribbon((i) => (i < 4 ? [-ROAD, ROAD] : [0, 0]), (i) => (i % 2 ? C.ink : C.paper), 0.06);
+  scene.add(new THREE.Mesh(lineG, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+
+  // Décor : graine fixe
+  const R = rng(SCENE_SEED);
+  const treeGeo = new THREE.ConeGeometry(3.2, 9, 6);
+  const trunkGeo = new THREE.CylinderGeometry(0.5, 0.6, 2, 5);
+  const trunkMat = mat(C.ink);
+  const treeMat = mat(C.tree), treeMat2 = mat(C.treeLight);
+  for (let n = 0; n < 150; n++) {
+    const i = Math.floor(R() * N);
+    const side = R() < 0.5 ? -1 : 1;
+    const off = side * (KERB + 4 + R() * 26);
+    const x = TP[i].x + NX[i] * off, z = TP[i].z + NZ[i] * off;
+    const s = 0.8 + R() * 0.7;
+    const t = new THREE.Group();
+    const tr = new THREE.Mesh(trunkGeo, trunkMat); tr.position.y = 1; t.add(tr);
+    const cn = new THREE.Mesh(treeGeo, R() < 0.5 ? treeMat : treeMat2); cn.position.y = 6; t.add(cn);
+    t.position.set(x, 0, z); t.scale.setScalar(s); t.rotation.y = R() * 6;
+    scene.add(t);
+  }
+  const mountGeo = new THREE.ConeGeometry(38, 90, 5);
+  for (let n = 0; n < 22; n++) {
+    const a = (n / 22) * Math.PI * 2 + R() * 0.2;
+    const d = 380 + R() * 120;
+    const m = new THREE.Mesh(mountGeo, mat(n % 3 === 0 ? C.mount2 : C.mount1));
+    m.position.set(Math.cos(a) * d, 30, Math.sin(a) * d);
+    m.scale.set(0.8 + R() * 0.8, 0.6 + R() * 0.9, 0.8 + R() * 0.8);
+    scene.add(m);
+  }
+  // Soleil : disque plat, sans brouillard
+  sunMesh = new THREE.Mesh(new THREE.CircleGeometry(38, 24), new THREE.MeshBasicMaterial({ color: C.sun, fog: false }));
+  scene.add(sunMesh);
+
+  camera = new THREE.PerspectiveCamera(68, 1, 0.5, 900);
+  renderer = new THREE.WebGLRenderer({ canvas: $("#view"), antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  resize();
+}
+function resize() {
+  if (!renderer) return;
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+
+/* ================= Karts et objets ================= */
+function buildKart(ch) {
+  const g = new THREE.Group();
+  const col = new THREE.Color(ch.col);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.8, 3.2), mat(col));
+  body.position.y = 0.75; g.add(body);
+  if (ch.shape === "box") {
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.9, 1.5), mat(C.paper));
+    cab.position.set(0, 1.5, -0.2); g.add(cab);
+  } else if (ch.shape === "wedge") {
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.8, 4), mat(col));
+    nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.05, 2.4); g.add(nose);
+  } else {
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.15, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(col));
+    dome.position.set(0, 1.15, 0); g.add(dome);
+  }
+  const wheelGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.4, 8);
+  const wheelMat = mat(C.ink);
+  for (const [x, z] of [[1.2, 1.1], [-1.2, 1.1], [1.2, -1.1], [-1.2, -1.1]]) {
+    const w = new THREE.Mesh(wheelGeo, wheelMat); w.rotation.z = Math.PI / 2; w.position.set(x, 0.46, z); g.add(w);
+  }
+  // Tête : visage simple, regard vers l'avant (+z)
+  const head = new THREE.Group(); head.position.set(0, 2.05, 0.1); g.add(head);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), mat("#f2c79b"));
+  head.add(face);
+  for (const sx of [-0.22, 0.22]) {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 5), mat(C.ink));
+    e.position.set(sx, 0.08, 0.55); head.add(e);
+  }
+  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.66, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2.2), mat(col));
+  hairTop.position.y = 0.12; head.add(hairTop);
+  switch (ch.acc) {
+    case "goggles": {
+      const gg = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 0.2), mat(C.ink)); gg.position.set(0, 0.2, 0.55); head.add(gg);
+      break;
+    }
+    case "cap": {
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.2, 10), mat(C.paper)); cap.position.y = 0.6; head.add(cap);
+      break;
+    }
+    case "hood": {
+      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 6, 0, Math.PI * 2, Math.PI / 4, Math.PI * 0.75), mat(C.ink)); hd.position.y = 0.05; head.add(hd);
+      break;
+    }
+    case "antenna": {
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 4), mat(C.ink)); st.position.set(0, 0.9, 0); head.add(st);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 5), mat(C.pink || "#ff5c8a")); ball.position.set(0, 1.45, 0); head.add(ball);
+      break;
+    }
+    case "beard": {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.4, 0.3), mat(C.ink)); b.position.set(0, -0.36, 0.42); head.add(b);
+      break;
+    }
+    case "cone": {
+      const cn = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.1, 6), mat(C.paper)); cn.position.y = 0.95; head.add(cn);
+      break;
+    }
+  }
+  // Effets : bouclier et flamme de boost
+  const bubble = new THREE.Mesh(new THREE.SphereGeometry(2.6, 12, 8), new THREE.MeshBasicMaterial({ color: "#7fe7ff", transparent: true, opacity: 0.22, depthWrite: false }));
+  bubble.position.y = 1.4; bubble.visible = false; g.add(bubble); g.userData.bubble = bubble;
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.6, 6), new THREE.MeshBasicMaterial({ color: C.yellow || "#ffd23f" }));
+  flame.rotation.x = -Math.PI / 2; flame.position.set(0, 0.9, -2.2); flame.visible = false; g.add(flame); g.userData.flame = flame;
+  return g;
+}
+function itemMesh(type) {
+  const g = new THREE.Group();
+  if (type === "box") {
+    const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.1), mat("#ffd23f", { emissive: "#4a3300" }));
+    m.position.y = 2.2; g.add(m); g.userData.spin = m;
+  } else if (type === "banana") {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.22, 6, 12, Math.PI), mat("#ffd23f"));
+    m.rotation.set(Math.PI / 2, 0, 0); m.position.y = 0.25; g.add(m);
+  } else if (type === "shell") {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.9, 8, 6), mat("#ff5c8a"));
+    m.position.y = 0.9; g.add(m);
+  }
+  return g;
+}
+function fwdOf(h) { return { x: Math.sin(h), z: Math.cos(h) }; }
+
+/* ================= État de la partie ================= */
+let me = null, other = null;
+let myCh = 0, partnerCh = 0;
+let phase = "lobby";           // lobby | count | race | done
+let raceStart = 0;
+let isHost = false, peer = null, conns = [], link = "", roomCode = "";
+let slot = null;               // objet en main
+let items = new Map();         // id -> objet (les miens et ceux de l'autre)
+let myItemN = 0;
+let boxes = BOXES.map(() => ({ taken: false, until: 0 }));
+let boxReq = new Map();        // box index -> time of request
+let partnerFin = null, myFin = null;
+let last = performance.now(), lastSend = 0;
+const input = { up: false, down: false, left: false, right: false, use: false };
+let touchMode = false;
+let otherSeen = 0;
+let msgT = 0;
+
+function newKart(ch, startIdx, lat) {
+  const i = (startIdx + N) % N;
+  const x = TP[i].x + NX[i] * lat, z = TP[i].z + NZ[i] * lat;
+  return { ch, x, z, h: TH[i], s: 0, prog: -(N - startIdx) % N * 1, ni: i, spin: 0, boost: 0, shield: 0, fin: false, finT: 0 };
+}
+function resetRace() {
+  const pFull = (startIdx) => -((N - startIdx) % N);
+  me = newKart(myCh, isHost ? N - 12 : N - 22, isHost ? -3.2 : 3.2);
+  me.prog = pFull(isHost ? N - 12 : N - 22);
+  other = newKart(partnerCh, isHost ? N - 22 : N - 12, isHost ? 3.2 : -3.2);
+  other.prog = pFull(isHost ? N - 22 : N - 12);
+  other.ghost = true;
+  slot = null;
+  items.forEach((_, k) => removeItemMesh(k));
+  items.clear();
+  boxes = BOXES.map(() => ({ taken: false, until: 0 }));
+  boxReq.clear();
+  partnerFin = null; myFin = null;
+  rebuildKarts();
+}
+function rebuildKarts() {
+  if (meKart) scene.remove(meKart);
+  if (otKart) scene.remove(otKart);
+  meKart = buildKart(CHARS[me.ch]); scene.add(meKart);
+  otKart = buildKart(CHARS[other.ch]); scene.add(otKart);
+}
+
+/* ================= Physique : arcade, à la manette ================= */
+function stepKart(k, dt, inp, racing) {
+  const ch = CHARS[k.ch];
+  const ni = nearest(k.x, k.z);
+  const cx = TP[ni].x, cz = TP[ni].z;
+  const lat = (k.x - cx) * NX[ni] + (k.z - cz) * NZ[ni];
+  // progression signée le long du circuit
+  let d = ni - k.ni;
+  if (d > N / 2) d -= N; if (d < -N / 2) d += N;
+  k.prog += d; k.ni = ni;
+  // murets
+  if (Math.abs(lat) > WALL) {
+    const sgn = Math.sign(lat), over = lat - sgn * WALL;
+    k.x -= NX[ni] * over; k.z -= NZ[ni] * over; k.s *= 0.9;
+  }
+  const off = Math.abs(lat) > ROAD;
+  const boostM = k.boost > 0 ? 1.45 : 1;
+  const maxS = (38 + ch.st[0] * 6) * boostM * (off ? 0.55 : 1);
+  const acc = (14 + ch.st[1] * 5) * (off ? 0.6 : 1) * (k.boost > 0 ? 1.4 : 1);
+  if (k.boost > 0) k.boost -= dt;
+  if (k.shield > 0) k.shield -= dt;
+  if (k.spin > 0) {
+    k.spin -= dt; k.h += 9 * dt; k.s *= Math.max(0, 1 - 3 * dt);
+  } else if (racing) {
+    if (inp.up) k.s += acc * dt; else if (inp.down) k.s -= acc * 1.3 * dt; else k.s = k.s > 0 ? Math.max(0, k.s - 9 * dt) : Math.min(0, k.s + 9 * dt);
+    if (k.s > maxS) k.s += (maxS - k.s) * Math.min(1, dt * 2.5);
+    if (k.s < -14) k.s = -14;
+    const steer = (inp.left ? 1 : 0) - (inp.right ? 1 : 0);
+    const turn = (1.1 + ch.st[2] * 0.24) * Math.min(1, Math.abs(k.s) / 22) * Math.sign(k.s || 1);
+    k.h += steer * turn * dt;
+  } else {
+    k.s = 0;
+  }
+  const f = fwdOf(k.h);
+  k.x += f.x * k.s * dt; k.z += f.z * k.s * dt;
+  if (k.s < 0) { /* marche arrière */ }
+}
+
+/* ================= Objets ================= */
+function rollItem() {
+  const r = Math.random() * 11;
+  if (r < 3) return "boost";
+  if (r < 6) return "banana";
+  if (r < 9) return "shell";
+  return "shield";
+}
+const ITEM_ICON = {
+  boost:  '<svg viewBox="0 0 52 52"><path d="M30 4 14 30h10l-4 18 18-28H28z" fill="#ff6b3d" stroke="#1d1626" stroke-width="3" stroke-linejoin="round"/></svg>',
+  banana: '<svg viewBox="0 0 52 52"><path d="M8 14c14 2 26 12 34 30-12-8-22-22-34-30z" fill="#ffd23f" stroke="#1d1626" stroke-width="3" stroke-linejoin="round"/></svg>',
+  shell:  '<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="16" fill="#ff5c8a" stroke="#1d1626" stroke-width="3"/><circle cx="26" cy="26" r="5" fill="#f6ead6" stroke="#1d1626" stroke-width="2"/></svg>',
+  shield: '<svg viewBox="0 0 52 52"><path d="M26 6 44 12v14c0 11-8 18-18 20C16 44 8 37 8 26V12z" fill="#7fe7ff" stroke="#1d1626" stroke-width="3" stroke-linejoin="round"/></svg>'
+};
+const ITEM_NAME = { boost: "Turbo", banana: "Banane", shell: "Carapace", shield: "Bouclier" };
+function setSlot(item) {
+  slot = item;
+  const b = $("#itemBtn");
+  if (item) { b.classList.remove("empty"); b.innerHTML = ITEM_ICON[item]; b.setAttribute("aria-label", ITEM_NAME[item]); }
+  else { b.classList.add("empty"); b.innerHTML = "<span>Aucun objet</span>"; b.setAttribute("aria-label", "Aucun objet"); }
+}
+function useItem() {
+  if (!slot || phase !== "race" || me.spin > 0) return;
+  const f = fwdOf(me.h);
+  if (slot === "boost") { me.boost = 2.2; flash("Turbo !"); }
+  else if (slot === "shield") { me.shield = 6; flash("Bouclier"); }
+  else if (slot === "banana") {
+    const id = myId() + "B" + (++myItemN);
+    const it = { id, type: "banana", x: me.x - f.x * 3, z: me.z - f.z * 3, h: me.h, s: 0, ttl: 40, grace: 1.5, owner: myId(), mine: true };
+    items.set(it.id, it); makeItemMesh(it);
+    flash("Banane lâchée");
+  } else if (slot === "shell") {
+    const id = myId() + "S" + (++myItemN);
+    const it = { id, type: "shell", x: me.x + f.x * 3, z: me.z + f.z * 3, h: me.h, s: 95, ttl: 4, grace: 0.5, owner: myId(), mine: true };
+    items.set(it.id, it); makeItemMesh(it);
+    flash("Carapace !");
+  }
+  setSlot(null);
+}
+function myId() { return isHost ? "H" : "G"; }
+function makeItemMesh(it) {
+  const m = itemMesh(it.type);
+  scene.add(m);
+  itemMeshes.set(it.id, m);
+  it.mesh = m;
+}
+function removeItemMesh(id) {
+  const m = itemMeshes.get(id);
+  if (m) { scene.remove(m); itemMeshes.delete(id); }
+}
+function updateItems(dt) {
+  for (const [id, it] of items) {
+    if (it.type === "shell") {
+      const f = fwdOf(it.h);
+      it.x += f.x * it.s * dt; it.z += f.z * it.s * dt;
+    }
+    it.ttl -= dt;
+    if (it.grace > 0) it.grace -= dt;
+    if (it.ttl <= 0) { items.delete(id); removeItemMesh(id); continue; }
+    if (it.mesh) { it.mesh.position.set(it.x, 0, it.z); it.mesh.rotation.y = it.h; }
+  }
+}
+function hitTests(dt) {
+  if (phase !== "race" || !me || me.shield > 0 || me.spin > 0) return;
+  for (const [id, it] of items) {
+    if (it.type === "shell" && it.grace > 0 && it.mine) continue;
+    if (it.type === "banana" && it.grace > 0 && it.mine) continue;
+    const d = Math.hypot(it.x - me.x, it.z - me.z);
+    if (d < 2.6) {
+      me.spin = 1.2; flash("Touché !");
+      items.delete(id); removeItemMesh(id);
+      if (!it.mine) send({ t: "gone", id });
+      break;
+    }
+  }
+}
+function flash(text) { const m = $("#msg"); m.textContent = text; m.classList.add("show"); clearTimeout(flash._t); flash._t = setTimeout(() => m.classList.remove("show"), 1400); }
+
+/* ================= Boîtes à objets ================= */
+function checkBoxes() {
+  if (phase !== "race") return;
+  const now = performance.now();
+  BOXES.forEach((b, idx) => {
+    if (boxes[idx] && boxes[idx].taken) return;
+    if (slot) return;
+    if (Math.hypot(b.x - me.x, b.z - me.z) < 3.4) {
+      const last = boxReq.get(idx) || 0;
+      if (now - last < 900) return;
+      boxReq.set(idx, now);
+      if (isHost) grantBox(idx, null);
+      else send({ t: "pick", i: idx });
+    }
+  });
+}
+function grantBox(idx, requesterIsGuest) {
+  if (boxes[idx].taken) return false;
+  boxes[idx] = { taken: true, until: performance.now() + 6000 };
+  const item = rollItem();
+  if (requesterIsGuest) send({ t: "grant", item });
+  else if (!slot) setSlot(item);
+  broadcastBoxes();
+  return true;
+}
+function broadcastBoxes() {
+  send({ t: "boxes", taken: boxes.map((b) => b.taken) });
+  renderBoxes();
+}
+let boxMeshes = [];
+function buildBoxMeshes() {
+  boxMeshes.forEach((m) => scene.remove(m));
+  boxMeshes = BOXES.map((b) => { const m = itemMesh("box"); m.position.set(b.x, 0, b.z); scene.add(m); return m; });
+}
+function respawnBoxes() {
+  if (!isHost) return;
+  const now = performance.now();
+  let changed = false;
+  boxes.forEach((b, i) => { if (b.taken && b.until && now > b.until) { boxes[i] = { taken: false, until: 0 }; changed = true; } });
+  if (changed) broadcastBoxes();
+}
+function renderBoxes() {
+  boxes.forEach((b, i) => { if (boxMeshes[i]) boxMeshes[i].visible = !b.taken; });
+}
+
+/* ================= Réseau ================= */
+function send(msg) { conns.forEach((c) => { if (c.open) c.send(msg); }); }
+function wire(conn) {
+  conns.push(conn);
+  conn.on("open", () => {
+    setPartner(true);
+    conn.send({ t: "hello", ch: myCh });
+    if (isHost) conn.send({ t: "boxes", taken: boxes.map((b) => b.taken) });
+  });
+  conn.on("data", onData);
+  conn.on("close", () => { conns = conns.filter((c) => c !== conn); setPartner(false); flash("Votre partenaire est parti"); });
+  conn.on("error", () => setPartner(false));
+}
+function onData(m) {
+  switch (m.t) {
+    case "hello":
+      partnerCh = m.ch; setPartner(true);
+      $("#pillPaTxt").textContent = "partenaire : " + CHARS[partnerCh].name;
+      break;
+    case "start": beginCountdown(); break;
+    case "reset": doReset(); break;
+    case "st":
+      if (!other) break;
+      other.tx = m.k.x; other.tz = m.k.z; other.th = m.k.h; other.ts = m.k.s;
+      other.prog = m.k.prog; other.spin = m.k.spin; other.boost = m.k.boost; other.shield = m.k.shield;
+      other.ni = nearest(m.k.x, m.k.z);
+      otherSeen = performance.now();
+      if (m.k.fin && !partnerFin) partnerFin = m.k.finT;
+      mergeRemoteItems(m.items);
+      break;
+    case "pick": if (isHost) grantBox(m.i, true); break;
+    case "grant": setSlot(m.item); flash("Objet : " + ITEM_NAME[m.item]); break;
+    case "boxes": boxes = m.taken.map((t) => ({ taken: t })); renderBoxes(); break;
+    case "gone": {
+      const it = items.get(m.id);
+      if (it && it.mine) { items.delete(m.id); removeItemMesh(m.id); }
+      break;
+    }
+    case "fin": partnerFin = m.t2; break;
+  }
+}
+function mergeRemoteItems(list) {
+  const seen = new Set();
+  for (const r of list || []) {
+    seen.add(r.id);
+    const cur = items.get(r.id);
+    if (cur && !cur.mine) {
+      cur.x = r.x; cur.z = r.z; cur.h = r.h; cur.s = r.s; cur.ttl = r.ttl;
+    } else if (!cur) {
+      const it = { id: r.id, type: r.type, x: r.x, z: r.z, h: r.h, s: r.s, ttl: r.ttl, grace: 0, owner: r.owner, mine: false };
+      items.set(r.id, it); makeItemMesh(it);
+    }
+  }
+  // retirer les objets distants absents de la liste envoyée
+  for (const [id, it] of items) {
+    if (!it.mine && !seen.has(id)) { items.delete(id); removeItemMesh(id); }
+  }
+}
+function setPartner(on) {
+  $("#pillPa").classList.toggle("on", on);
+  if (!on) $("#pillPaTxt").textContent = "en attente de votre partenaire";
+}
+
+/* ================= Menu, création et rejoindre ================= */
+function buildChars() {
+  const host = $("#chars");
+  host.innerHTML = "";
+  CHARS.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "card";
+    b.setAttribute("aria-pressed", String(i === myCh));
+    const segs = (n) => `<span class="seg">${[0, 1, 2, 3, 4].map((j) => `<b class="${j < n ? "on" : ""}"></b>`).join("")}</span>`;
+    b.innerHTML = `<div class="badge" style="background:${c.col}"><span>${c.init}</span></div>
+      <div class="cname">${c.name}</div><div class="crole">${c.role}</div>
+      ${STAT_LABELS.map((lab, k) => `<div class="stat"><span>${lab}</span>${segs(c.st[k])}</div>`).join("")}`;
+    b.onclick = () => {
+      myCh = i;
+      host.querySelectorAll(".card").forEach((x, j) => x.setAttribute("aria-pressed", String(j === i)));
+      $("#pillMeTxt").textContent = "pilote : " + c.name;
+      send({ t: "hello", ch: myCh });
+    };
+    host.appendChild(b);
+  });
+  $("#pillMeTxt").textContent = "pilote : " + CHARS[myCh].name;
+}
+function hostRoom() {
+  roomCode = randomCode(); isHost = true;
+  peer = new Peer("kart-" + roomCode);
+  peer.on("open", () => {
+    link = location.href.split("?")[0].split("#")[0] + "?course=" + roomCode;
+    $("#inviteLink").textContent = link;
+    $("#inviteBox").classList.remove("hidden");
+    $("#createBtn").classList.add("hidden");
+    $("#codeIn").parentElement.classList.add("hidden");
+  });
+  peer.on("connection", (c) => { if (conns.length === 0) wire(c); else c.close(); });
+  peer.on("error", (e) => {
+    if (e.type === "unavailable-id") { peer.destroy(); hostRoom(); }
+    else menuMsg("Connexion impossible (" + e.type + ").");
+  });
+}
+function joinRoom(code) {
+  code = code.trim().toLowerCase();
+  if (code.length < 3) return menuMsg("Saisissez le code de la course.");
+  roomCode = code; isHost = false;
+  peer = new Peer();
+  peer.on("open", () => {
+    wire(peer.connect("kart-" + code, { reliable: true }));
+    menuMsg("Connexion…");
+    setTimeout(() => { if (!conns.some((x) => x.open)) menuMsg("Course introuvable. Vérifiez le code."); }, 7000);
+  });
+  peer.on("error", (e) => menuMsg(e.type === "peer-unavailable" ? "Course introuvable. Vérifiez le code." : "Connexion impossible (" + e.type + ")."));
+}
+function menuMsg(t) { $("#menuMsg").textContent = t; }
+function randomCode() { const a = "abcdefghjkmnpqrstuvwxyz23456789"; let s = ""; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+
+/* ================= Départ ================= */
+let looping = false;
+function enterRace() {
+  $("#menu").classList.add("hidden");
+  $("#race").classList.remove("hidden");
+  if (!renderer) { buildTrack(); buildScene(); buildBoxMeshes(); }
+  resize();
+  resetRace();
+  setSlot(null);
+  phase = "lobby";
+  $("#raceStart").classList.toggle("hidden", !isHost);
+  $("#msg").textContent = isHost ? "Attendez que le partenaire soit là, puis lancez." : "Attendez le départ de l'hôte.";
+  $("#msg").classList.add("show");
+  if (!looping) { looping = true; requestAnimationFrame(loop); }
+}
+function startRace() {
+  if (!conns.some((c) => c.open) || phase !== "lobby") return;
+  $("#raceStart").classList.add("hidden");
+  send({ t: "start" });
+  beginCountdown();
+}
+function doReset() {
+  $("#res").classList.add("hidden");
+  resetRace();
+  phase = "lobby";
+  $("#msg").textContent = isHost ? "Prêts pour une nouvelle course ?" : "Attendez le départ de l'hôte.";
+  $("#msg").classList.add("show");
+  $("#raceStart").classList.toggle("hidden", !isHost);
+}
+function beginCountdown() {
+  if (phase !== "lobby") return;
+  phase = "count";
+  $("#msg").classList.remove("show");
+  const c = $("#count");
+  let n = 3;
+  const tick = () => {
+    if (n > 0) { c.textContent = String(n); c.classList.remove("hidden"); n--; setTimeout(tick, 800); }
+    else { c.textContent = "GO"; setTimeout(() => c.classList.add("hidden"), 600); phase = "race"; raceStart = performance.now(); }
+  };
+  tick();
+}
+
+/* ================= Entrées ================= */
+const KEYS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+window.addEventListener("keydown", (e) => {
+  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+  const k = KEYS[e.code];
+  if (k && !$("#race").classList.contains("hidden")) { input[k] = true; e.preventDefault(); }
+  if ((e.code === "Space" || e.code === "KeyE") && !$("#race").classList.contains("hidden")) { e.preventDefault(); useItem(); }
+});
+window.addEventListener("keyup", (e) => { const k = KEYS[e.code]; if (k) input[k] = false; });
+document.querySelectorAll("#touch button").forEach((b) => {
+  const k = b.dataset.k;
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); touchMode = true; input[k] = true; });
+  const up = () => { input[k] = false; };
+  b.addEventListener("pointerup", up); b.addEventListener("pointerleave", up); b.addEventListener("pointercancel", up);
+});
+$("#itemBtn").addEventListener("click", () => useItem());
+window.addEventListener("resize", resize);
+
+/* ================= Boucle ================= */
+function updateCamera(k, dt) {
+  const f = fwdOf(k.h);
+  const tx = k.x - f.x * 11, tz = k.z - f.z * 11, ty = 5.5;
+  camera.position.x += (tx - camera.position.x) * Math.min(1, dt * 6);
+  camera.position.z += (tz - camera.position.z) * Math.min(1, dt * 6);
+  camera.position.y += (ty - camera.position.y) * Math.min(1, dt * 6);
+  camera.lookAt(k.x + f.x * 8, 1.4, k.z + f.z * 8);
+  sunMesh.position.set(camera.position.x - 260, 170, camera.position.z - 320);
+  sunMesh.lookAt(camera.position);
+}
+function placeKart(mesh, k, dt) {
+  mesh.position.set(k.x, 0, k.z);
+  mesh.rotation.y = k.h;
+  mesh.userData.bubble.visible = k.shield > 0;
+  mesh.userData.flame.visible = k.boost > 0;
+  mesh.userData.flame.scale.setScalar(1 + Math.sin(performance.now() / 40) * 0.2);
+  mesh.rotation.z = k.spin > 0 ? Math.sin(performance.now() / 60) * 0.25 : 0;
+}
+function step(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (!me) return;
+  if (phase === "race" || phase === "count") {
+    stepKart(me, dt, { up: input.up || touchMode, down: input.down, left: input.left, right: input.right }, phase === "race");
+    if (phase === "race") {
+      updateItems(dt);
+      hitTests(dt);
+      checkBoxes();
+      respawnBoxes();
+      if (me.prog >= LAPS * N && !myFin) {
+        myFin = performance.now() - raceStart; me.fin = true; me.finT = myFin;
+        send({ t: "fin", t2: myFin });
+        setTimeout(() => showResults(), 15000);
+      }
+      if (myFin != null && partnerFin != null) showResults();
+    }
+  }
+  // Le partenaire : position extrapolée puis rapprochée de la position reçue
+  if (other && other.tx !== undefined) {
+    const f = fwdOf(other.th || 0);
+    other.x += f.x * (other.ts || 0) * dt; other.z += f.z * (other.ts || 0) * dt;
+    other.x += (other.tx - other.x) * Math.min(1, dt * 6);
+    other.z += (other.tz - other.z) * Math.min(1, dt * 6);
+    other.h += ((other.th || 0) - other.h) * Math.min(1, dt * 6);
+  }
+  if (meKart) placeKart(meKart, me, dt);
+  if (otKart && other) placeKart(otKart, other, dt);
+  for (const it of items.values()) if (it.mesh) { it.mesh.position.set(it.x, 0, it.z); it.mesh.rotation.y = it.h; }
+
+  if (phase === "race" || phase === "count" || phase === "done") updateCamera(me, dt);
+  // boîtes qui tournent
+  boxMeshes.forEach((m, i) => { if (m.visible) { const sp = m.userData.spin || m.children[0]; if (sp) sp.rotation.y += dt * 2; if (sp) sp.rotation.x += dt; } });
+
+  // envoi de l'état 20 fois par seconde
+  if (conns.length && now - lastSend > 50) {
+    lastSend = now;
+    const mineItems = [];
+    for (const it of items.values()) if (it.mine) mineItems.push({ id: it.id, type: it.type, x: it.x, z: it.z, h: it.h, s: it.s, ttl: it.ttl, owner: it.owner });
+    send({ t: "st", k: { x: me.x, z: me.z, h: me.h, s: me.s, prog: me.prog, fin: me.fin, finT: me.finT, spin: me.spin, boost: me.boost, shield: me.shield }, items: mineItems });
+  }
+  updateRanks();
+  drawMini();
+  // remettre le hud du tour et de la minute
+  if (phase === "race" || phase === "done") {
+    const lapN = Math.max(1, Math.min(LAPS, Math.floor(me.prog / N) + 1));
+    $("#lap").textContent = `Tour ${lapN}/${LAPS}`;
+    $("#timer").textContent = fmt(performance.now() - raceStart);
+  }
+}
+function fmt(ms) {
+  const c = Math.floor(ms / 10), m = Math.floor(c / 6000), s = Math.floor((c % 6000) / 100), cs = c % 100;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + "." + String(cs).padStart(2, "0");
+}
+function updateRanks() {
+  if (!me || !other) return;
+  const ahead = other.prog > me.prog ? 2 : 1;
+  $("#posN").textContent = String(ahead);
+  $("#posOf").textContent = "/2";
+}
+function drawMini() {
+  const c = $("#mini").getContext("2d");
+  const W = 240;
+  c.clearRect(0, 0, W, W);
+  c.fillStyle = "#f6ead6"; c.fillRect(0, 0, W, W);
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const p of TP) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z); }
+  const sc = (W - 32) / Math.max(maxX - minX, maxZ - minZ);
+  const tr = (x, z) => [16 + (x - minX) * sc, 16 + (z - minZ) * sc];
+  c.strokeStyle = "#1d1626"; c.lineWidth = 8; c.lineJoin = "round";
+  c.beginPath(); TP.forEach((p, i) => { const [x, y] = tr(p.x, p.z); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); c.stroke();
+  c.strokeStyle = "#ff5c8a"; c.lineWidth = 3; c.stroke();
+  const dot = (k, col) => { if (!k) return; const [x, y] = tr(k.x, k.z); c.fillStyle = col; c.beginPath(); c.arc(x, y, 6, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#1d1626"; c.lineWidth = 2; c.stroke(); };
+  dot(other, CHARS[partnerCh] ? CHARS[partnerCh].col : "#7fe7ff");
+  dot(me, CHARS[myCh].col);
+}
+function showResults() {
+  if (phase === "done" || !me) return;
+  phase = "done";
+  const mine = myFin != null ? fmt(myFin) : "—";
+  const theirs = partnerFin != null ? fmt(partnerFin) : "en course";
+  const meFirst = myFin != null && (partnerFin == null || myFin <= partnerFin);
+  $("#resBox").innerHTML = `<h2>${meFirst ? "Vous avez gagné." : "Bien joué."}</h2>
+    <table>
+      <tr><td>${CHARS[myCh].name} (vous)</td><td>${mine}</td></tr>
+      <tr><td>${CHARS[partnerCh].name} (partenaire)</td><td>${theirs}</td></tr>
+    </table>
+    <div class="row"><button class="btn hot" id="again">Rejouer</button><button class="btn" id="back">Menu</button></div>`;
+  $("#res").classList.remove("hidden");
+  $("#again").onclick = () => { if (isHost) { doReset(); send({ t: "reset" }); } };
+  $("#back").onclick = () => { location.href = location.href.split("?")[0]; };
+}
+function loop(now) {
+  if (!$("#race").classList.contains("hidden")) {
+    if (renderer) { step(now); renderer.render(scene, camera); }
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ================= Démarrage ================= */
+buildChars();
+$("#createBtn").onclick = () => { menuMsg(""); hostRoom(); };
+$("#joinBtn").onclick = () => joinRoom($("#codeIn").value);
+$("#codeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") joinRoom($("#codeIn").value); });
+$("#copyBtn").onclick = async () => { try { await navigator.clipboard.writeText(link); $("#copyBtn").textContent = "Lien copié"; } catch (e) { $("#copyBtn").textContent = "Copiez le lien ci-dessus"; } };
+$("#raceStart").onclick = () => startRace();
+
+/* Lancement de la course : quand la connexion est établie */
+const origWire = wire;
+const enterOnConnect = () => {
+  const check = setInterval(() => {
+    if (conns.some((c) => c.open) && $("#race").classList.contains("hidden")) {
+      clearInterval(check);
+      enterRace();
+    }
+  }, 200);
+};
+// Le joueur qui rejoint passe directement à la course une fois connecté
+const params = new URLSearchParams(location.search);
+if (params.get("course")) {
+  $("#codeIn").value = params.get("course");
+  menuMsg("Connexion à la course…");
+  joinRoom(params.get("course"));
+  enterOnConnect();
+}
+// L'hôte entre dans la course dès qu'un partenaire se connecte
+const hostWatch = setInterval(() => {
+  if (isHost && conns.some((c) => c.open) && $("#race").classList.contains("hidden")) {
+    clearInterval(hostWatch);
+    enterRace();
+  }
+}, 200);
+if (typeof THREE === "undefined") menuMsg("Moteur 3D indisponible. Rechargez la page.");
+})();
+</script>
+</body>
+</html>
