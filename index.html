@@ -1111,7 +1111,7 @@ function step(now) {
   updateRanks();
   // remettre le hud du tour et de la minute
   if (phase === "race" || phase === "done") {
-    const lapsTarget = solo ? 5 : LAPS;
+    const lapsTarget = solo ? 3 : LAPS;
     const lapN = Math.max(1, Math.min(lapsTarget, Math.floor(me.prog / N) + 1));
     $("#lap").textContent = `${TRACKS[trackMapIndex].name} · Tour ${lapN}/${lapsTarget}`;
     $("#timer").textContent = fmt(performance.now() - raceStart);
