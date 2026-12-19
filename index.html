@@ -83,6 +83,23 @@ button,input{font:inherit}
 #res td{padding:8px 4px;border-bottom:2px solid var(--ink)}
 #res td:last-child{text-align:right}
 .hidden-ui{display:none!important}
+.tabs{display:flex;width:max-content;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.tab{appearance:none;border:0;background:var(--paper);color:var(--ink);padding:10px 18px;font-weight:800;font-size:16px;cursor:pointer}
+.tab+.tab{border-left:3px solid var(--ink)}
+.tab.on{background:var(--ink);color:var(--paper)}
+#itemBtn{left:50%;right:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:60px;height:60px;box-shadow:3px 3px 0 var(--ink);flex-direction:column;gap:3px;padding:4px}
+#itemBtn svg{width:30px;height:30px}
+#itemBtn span{font-size:9px;line-height:1.05;text-align:center}
+#itemBtn.empty span{opacity:.75}
+#steer{position:absolute;inset:0;pointer-events:none}
+#steer .side{position:absolute;top:0;bottom:0;width:30%;background:none;border:0;padding:0;display:flex;align-items:center;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
+#steer .left{left:0;justify-content:flex-start;padding-left:max(8px,env(safe-area-inset-left))}
+#steer .right{right:0;justify-content:flex-end;padding-right:max(8px,env(safe-area-inset-right))}
+#steer svg{width:84px;height:84px;transition:transform .08s}
+#steer .side:active svg{transform:scale(.9)}
+@media (orientation:landscape){ #steer .side{width:20%} #steer svg{width:68px;height:68px} }
+@media (hover:hover) and (pointer:fine){ #steer{display:none} }
+#res .box{max-height:88vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -98,18 +115,28 @@ button,input{font:inherit}
     <div class="chars" id="chars" role="group" aria-label="Pilote"></div>
 
     <div class="sec">02 — LA COURSE</div>
-    <div class="row">
-      <button class="btn hot" id="createBtn">Créer une course</button>
-      <input class="field" id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Code de la course">
-      <button class="btn" id="joinBtn">Rejoindre</button>
+    <div class="tabs" role="tablist">
+      <button class="tab on" role="tab" aria-selected="true" data-tab="multi">À deux</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="solo">Seul</button>
     </div>
-    <div id="inviteBox" class="hidden">
-      <span>Envoyez ce lien à votre partenaire :</span>
-      <code id="inviteLink"></code>
+    <div id="panelMulti">
       <div class="row">
-        <button class="btn" id="copyBtn">Copier le lien</button>
-        <span class="pill" id="pillPa"><i></i><span id="pillPaTxt">en attente de votre partenaire</span></span>
+        <button class="btn hot" id="createBtn">Créer une course</button>
+        <input class="field" id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Code de la course">
+        <button class="btn" id="joinBtn">Rejoindre</button>
       </div>
+      <div id="inviteBox" class="hidden" style="margin-top:14px">
+        <span>Envoyez ce lien à votre partenaire :</span>
+        <code id="inviteLink"></code>
+        <div class="row">
+          <button class="btn" id="copyBtn">Copier le lien</button>
+          <span class="pill" id="pillPa"><i></i><span id="pillPaTxt">en attente de votre partenaire</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="panelSolo" class="hidden">
+      <p class="note">Une course contre le chrono, sur le même circuit, sans partenaire.</p>
+      <div class="row"><button class="btn hot" id="soloBtn">Lancer la course solo</button></div>
     </div>
     <div class="pill" id="pillMe" style="align-self:flex-start"><i class="on"></i><span id="pillMeTxt">pilote : Mira</span></div>
     <div class="note" id="menuMsg" role="status"></div>
@@ -121,16 +148,12 @@ button,input{font:inherit}
   <div class="hud" id="pos"><b id="posN">1</b><span id="posOf">/2</span></div>
   <div class="hud" id="lap">Tour 1/3</div>
   <div class="hud" id="timer">00:00.00</div>
-  <canvas id="mini" width="240" height="240"></canvas>
-  <button id="itemBtn" class="empty" aria-label="Utiliser l'objet">
-    <span>Aucun objet</span>
-  </button>
+  <button id="itemBtn" class="empty" aria-label="Aucun objet"><span>Aucun objet</span></button>
   <div class="hud" id="msg" role="status" aria-live="polite"></div>
   <div class="hud hidden" id="count"></div>
-  <button class="btn hot hidden" id="raceStart" style="position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%)">Lancer la course</button>
-  <div id="touch" aria-label="Commandes tactiles">
-    <button data-k="left" aria-label="Gauche">◀</button>
-    <button data-k="right" aria-label="Droite">▶</button>
+  <div id="steer" aria-label="Commandes tactiles">
+    <button class="side left" data-k="left" aria-label="Tourner à gauche"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="#f6ead6" fill-opacity=".22" stroke="#f6ead6" stroke-width="3"/><polyline points="46,22 28,40 46,58" fill="none" stroke="#f6ead6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="side right" data-k="right" aria-label="Tourner à droite"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="#f6ead6" fill-opacity=".22" stroke="#f6ead6" stroke-width="3"/><polyline points="34,22 52,40 34,58" fill="none" stroke="#f6ead6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div id="res" class="hidden"><div class="box" id="resBox"></div></div>
 </section>
@@ -397,6 +420,7 @@ let myItemN = 0;
 let boxes = BOXES.map(() => ({ taken: false, until: 0 }));
 let boxReq = new Map();        // box index -> time of request
 let partnerFin = null, myFin = null;
+let solo = false, readyMe = false, readyPartner = false;
 let last = performance.now(), lastSend = 0;
 const input = { up: false, down: false, left: false, right: false, use: false };
 let touchMode = false;
@@ -409,12 +433,10 @@ function newKart(ch, startIdx, lat) {
   return { ch, x, z, h: TH[i], s: 0, prog: -(N - startIdx) % N * 1, ni: i, spin: 0, boost: 0, shield: 0, fin: false, finT: 0 };
 }
 function resetRace() {
-  const pFull = (startIdx) => -((N - startIdx) % N);
   me = newKart(myCh, isHost ? N - 12 : N - 22, isHost ? -3.2 : 3.2);
-  me.prog = pFull(isHost ? N - 12 : N - 22);
-  other = newKart(partnerCh, isHost ? N - 22 : N - 12, isHost ? 3.2 : -3.2);
-  other.prog = pFull(isHost ? N - 22 : N - 12);
-  other.ghost = true;
+  me.prog = -(isHost ? 12 : 22);
+  other = solo ? null : newKart(partnerCh, isHost ? N - 22 : N - 12, isHost ? 3.2 : -3.2);
+  if (other) other.prog = -(isHost ? 22 : 12);
   slot = null;
   items.forEach((_, k) => removeItemMesh(k));
   items.clear();
@@ -427,7 +449,8 @@ function rebuildKarts() {
   if (meKart) scene.remove(meKart);
   if (otKart) scene.remove(otKart);
   meKart = buildKart(CHARS[me.ch]); scene.add(meKart);
-  otKart = buildKart(CHARS[other.ch]); scene.add(otKart);
+  otKart = other ? buildKart(CHARS[other.ch]) : null;
+  if (otKart) scene.add(otKart);
 }
 
 /* ================= Physique : arcade, à la manette ================= */
@@ -612,6 +635,7 @@ function onData(m) {
       break;
     case "start": beginCountdown(); break;
     case "reset": doReset(); break;
+    case "ready": readyPartner = true; tryStart(); break;
     case "st":
       if (!other) break;
       other.tx = m.k.x; other.tz = m.k.z; other.th = m.k.h; other.ts = m.k.s;
@@ -717,34 +741,46 @@ function enterRace() {
   resetRace();
   setSlot(null);
   phase = "lobby";
-  $("#raceStart").classList.toggle("hidden", !isHost);
-  $("#msg").textContent = isHost ? "Attendez que le partenaire soit là, puis lancez." : "Attendez le départ de l'hôte.";
+  readyMe = false;
+  $("#msg").textContent = solo ? "Préparez-vous" : "Synchronisation…";
   $("#msg").classList.add("show");
+  announceReady();
   if (!looping) { looping = true; requestAnimationFrame(loop); }
 }
-function startRace() {
-  if (!conns.some((c) => c.open) || phase !== "lobby") return;
-  $("#raceStart").classList.add("hidden");
+function announceReady() {
+  readyMe = true;
+  send({ t: "ready" });
+  tryStart();
+}
+function tryStart() {
+  if (phase !== "lobby" || !readyMe) return;
+  if (solo) { beginCountdown(); return; }
+  if (!isHost || !readyPartner || !conns.some((c) => c.open)) return;
   send({ t: "start" });
   beginCountdown();
+}
+function startSolo() {
+  solo = true; isHost = true;
+  enterRace();
 }
 function doReset() {
   $("#res").classList.add("hidden");
   resetRace();
   phase = "lobby";
-  $("#msg").textContent = isHost ? "Prêts pour une nouvelle course ?" : "Attendez le départ de l'hôte.";
+  readyPartner = false;
+  $("#msg").textContent = solo ? "Préparez-vous" : "Synchronisation…";
   $("#msg").classList.add("show");
-  $("#raceStart").classList.toggle("hidden", !isHost);
+  announceReady();
 }
 function beginCountdown() {
   if (phase !== "lobby") return;
   phase = "count";
   $("#msg").classList.remove("show");
   const c = $("#count");
-  let n = 3;
+  let n = 5;
   const tick = () => {
-    if (n > 0) { c.textContent = String(n); c.classList.remove("hidden"); n--; setTimeout(tick, 800); }
-    else { c.textContent = "GO"; setTimeout(() => c.classList.add("hidden"), 600); phase = "race"; raceStart = performance.now(); }
+    if (n > 0) { c.textContent = String(n); c.classList.remove("hidden"); n--; setTimeout(tick, 1000); }
+    else { c.textContent = "GO"; setTimeout(() => c.classList.add("hidden"), 700); phase = "race"; raceStart = performance.now(); }
   };
   tick();
 }
@@ -758,7 +794,7 @@ window.addEventListener("keydown", (e) => {
   if ((e.code === "Space" || e.code === "KeyE") && !$("#race").classList.contains("hidden")) { e.preventDefault(); useItem(); }
 });
 window.addEventListener("keyup", (e) => { const k = KEYS[e.code]; if (k) input[k] = false; });
-document.querySelectorAll("#touch button").forEach((b) => {
+document.querySelectorAll("#steer .side").forEach((b) => {
   const k = b.dataset.k;
   b.addEventListener("pointerdown", (e) => { e.preventDefault(); touchMode = true; input[k] = true; });
   const up = () => { input[k] = false; };
@@ -766,6 +802,7 @@ document.querySelectorAll("#touch button").forEach((b) => {
 });
 $("#itemBtn").addEventListener("click", () => useItem());
 window.addEventListener("resize", resize);
+window.addEventListener("orientationchange", () => setTimeout(resize, 250));
 
 /* ================= Boucle ================= */
 function updateCamera(k, dt) {
@@ -800,9 +837,9 @@ function step(now) {
       if (me.prog >= LAPS * N && !myFin) {
         myFin = performance.now() - raceStart; me.fin = true; me.finT = myFin;
         send({ t: "fin", t2: myFin });
-        setTimeout(() => showResults(), 15000);
+        setTimeout(() => showResults(), solo ? 900 : 15000);
       }
-      if (myFin != null && partnerFin != null) showResults();
+      if (myFin != null && (partnerFin != null || solo)) showResults();
     }
   }
   // Le partenaire : position extrapolée puis rapprochée de la position reçue
@@ -817,7 +854,7 @@ function step(now) {
   if (otKart && other) placeKart(otKart, other, dt);
   for (const it of items.values()) if (it.mesh) { it.mesh.position.set(it.x, 0, it.z); it.mesh.rotation.y = it.h; }
 
-  if (phase === "race" || phase === "count" || phase === "done") updateCamera(me, dt);
+  updateCamera(me, dt);
   // boîtes qui tournent
   boxMeshes.forEach((m, i) => { if (m.visible) { const sp = m.userData.spin || m.children[0]; if (sp) sp.rotation.y += dt * 2; if (sp) sp.rotation.x += dt; } });
 
@@ -829,7 +866,6 @@ function step(now) {
     send({ t: "st", k: { x: me.x, z: me.z, h: me.h, s: me.s, prog: me.prog, fin: me.fin, finT: me.finT, spin: me.spin, boost: me.boost, shield: me.shield }, items: mineItems });
   }
   updateRanks();
-  drawMini();
   // remettre le hud du tour et de la minute
   if (phase === "race" || phase === "done") {
     const lapN = Math.max(1, Math.min(LAPS, Math.floor(me.prog / N) + 1));
@@ -842,7 +878,8 @@ function fmt(ms) {
   return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + "." + String(cs).padStart(2, "0");
 }
 function updateRanks() {
-  if (!me || !other) return;
+  if (!me) return;
+  if (!other) { $("#posN").textContent = "1"; $("#posOf").textContent = "/1"; return; }
   const ahead = other.prog > me.prog ? 2 : 1;
   $("#posN").textContent = String(ahead);
   $("#posOf").textContent = "/2";
@@ -867,16 +904,16 @@ function showResults() {
   if (phase === "done" || !me) return;
   phase = "done";
   const mine = myFin != null ? fmt(myFin) : "—";
-  const theirs = partnerFin != null ? fmt(partnerFin) : "en course";
-  const meFirst = myFin != null && (partnerFin == null || myFin <= partnerFin);
-  $("#resBox").innerHTML = `<h2>${meFirst ? "Vous avez gagné." : "Bien joué."}</h2>
-    <table>
-      <tr><td>${CHARS[myCh].name} (vous)</td><td>${mine}</td></tr>
-      <tr><td>${CHARS[partnerCh].name} (partenaire)</td><td>${theirs}</td></tr>
-    </table>
-    <div class="row"><button class="btn hot" id="again">Rejouer</button><button class="btn" id="back">Menu</button></div>`;
+  const rows = solo
+    ? `<tr><td>${CHARS[myCh].name}</td><td>${mine}</td></tr>`
+    : `<tr><td>${CHARS[myCh].name} (vous)</td><td>${mine}</td></tr>
+       <tr><td>${CHARS[partnerCh].name} (partenaire)</td><td>${partnerFin != null ? fmt(partnerFin) : "en course"}</td></tr>`;
+  const meFirst = myFin != null && (solo || partnerFin == null || myFin <= partnerFin);
+  $("#resBox").innerHTML = `<h2>${solo ? "Arrivée." : meFirst ? "Vous avez gagné." : "Bien joué."}</h2>
+    <table>${rows}</table>
+    <div class="row">${isHost ? '<button class="btn hot" id="again">Rejouer</button>' : ""}<button class="btn" id="back">Menu</button></div>`;
   $("#res").classList.remove("hidden");
-  $("#again").onclick = () => { if (isHost) { doReset(); send({ t: "reset" }); } };
+  if (isHost) $("#again").onclick = () => { doReset(); send({ t: "reset" }); };
   $("#back").onclick = () => { location.href = location.href.split("?")[0]; };
 }
 function loop(now) {
@@ -892,7 +929,12 @@ $("#createBtn").onclick = () => { menuMsg(""); hostRoom(); };
 $("#joinBtn").onclick = () => joinRoom($("#codeIn").value);
 $("#codeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") joinRoom($("#codeIn").value); });
 $("#copyBtn").onclick = async () => { try { await navigator.clipboard.writeText(link); $("#copyBtn").textContent = "Lien copié"; } catch (e) { $("#copyBtn").textContent = "Copiez le lien ci-dessus"; } };
-$("#raceStart").onclick = () => startRace();
+document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", String(x === t)); });
+  $("#panelMulti").classList.toggle("hidden", t.dataset.tab !== "multi");
+  $("#panelSolo").classList.toggle("hidden", t.dataset.tab !== "solo");
+});
+$("#soloBtn").onclick = () => startSolo();
 
 /* Lancement de la course : quand la connexion est établie */
 const origWire = wire;
